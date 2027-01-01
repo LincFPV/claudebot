@@ -1,0 +1,41 @@
+partdown 3
+part "Wheel" {
+  material "PLA"
+  color "#2f6f78"
+  made by print(walls: 4, infill: 30)
+  or made by print(walls: 4, infill: 30), material "PETG"
+
+  param tread_d = 72 mm in 68..80 mm "Wheel size with its band"
+  param band = 1 mm in 0.6..3 mm "Rubber band thickness"
+  param band_w = 3 mm in 3..7 mm "Rubber band width"
+  param width = 10.3 mm in 9..10.3 mm "Wheel width"
+  param shaft_d = 5.15 mm in 5..5.5 mm "Shaft hole"
+  param flat_w = 3.15 mm in 3..3.4 mm "Across the shaft's flats"
+  let rim_d = tread_d - 1 mm
+
+  // Rim, web and hub. The outside face is flat, so it prints without supports.
+  // why: the web sits outermost to clear the motor's screw heads behind it.
+  sketch disc_plan on xy { disc = circle(d: rim_d) }
+  disc = extrude(disc_plan, width, down: true)
+  sketch dish_plan on disc.bottom { dish = circle(d: rim_d - 8 mm) - circle(d: 15 mm) }
+  dish = cut(dish_plan, depth: width - 3.4 mm)
+  // Holes that let a screwdriver reach the motor's screws.
+  sketch window_plan on disc.top { windows = spin(circle(d: 15 mm, center: [0, 19.4 mm]), count: 5) }
+  windows = cut(window_plan)
+  // Groove for the rubber bands.
+  // why: narrow, so the wheels scrub less as the robot turns on the spot.
+  sketch groove_plan on xz { groove = rect(4 mm, band_w + 0.4 mm, center: [tread_d / 2 - band + 2 mm, -width / 2]) }
+  groove = cut(groove_plan, axis: y)
+  // Hole for the shaft, with two flats. The hub is split, and a zip tie closes it on the shaft.
+  sketch bore_plan on disc.bottom { bore = circle(d: shaft_d) & rect(10 mm, flat_w) }
+  bore = cut(bore_plan, depth: 7.6 mm)
+  sketch split_plan on disc.bottom { split = rect(1 mm, 16 mm) }
+  split = cut(split_plan, depth: 5.6 mm)
+  sketch tie_plan on xz { tie = rect(3 mm, 3 mm, center: [8.2 mm, -width + 2.6 mm]) }
+  tie_groove = cut(tie_plan, axis: y)
+  soft_edge = chamfer(edges(disc.top, disc.sides), 0.8 mm)
+
+  frame outer = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame motor_face = place(origin: [0, 0, -14.5 mm], z: [0, 0, 1])
+  frame print_bed = place(disc.top, at: [0, 0])
+}

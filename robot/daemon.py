@@ -4,6 +4,8 @@ Listens on localhost only. Claude's programs run from here too, as a user that c
 Claude token, and under systemd limits that block them from the network.
 """
 
+import base64
+import glob
 import json
 import logging
 import os
@@ -17,6 +19,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import config
 from .camera import Camera, CameraError
 from .hardware import HardwareError, MotorBank
+from .mesh import Mesh, MeshError
+from .radio import Radio, RadioError, plugged_in
+from .screen import Screen, ScreenError
 
 log = logging.getLogger("claudebot.daemon")
 
@@ -72,6 +77,8 @@ class ProgramRunner:
             return {"why": why, "exit_code": code_out, "output": text}
         finally:
             self._bank.stop()
+            time.sleep(0.15)    # the program's last request may still have been on its way in
+            self._bank.stop()
             self._busy.release()
 
     def _kill(self):
@@ -81,9 +88,12 @@ class ProgramRunner:
             pass
 
     def stop(self):
-        if self._proc and self._proc.poll() is None:
-            self._stopped = True
-            self._kill()
+        """Kill the program. True if one was running."""
+        if self._proc is None or self._proc.poll() is not None:
+            return False
+        self._stopped = True
+        self._kill()
+        return True
 
 
 class Service:
@@ -95,7 +105,15 @@ class Service:
         self.sonar = None
         if cfg["ULTRASONIC"] == "on":
             self._start_sonar()
-        self.bank = MotorBank(cfg, device, guard=self._guard)
+        self.mount = None
+        self.gyro = None
+        self.screen = None
+        if cfg["BODY"] == "steppers":
+            self._start_stepper_body()
+        else:
+            self.bank = MotorBank(cfg, device, guard=self._guard)
+        self.radio = Radio() if cfg["RADIO"] == "on" else None
+        self.mesh = Mesh(cfg["MESH_OWNER"]) if cfg["MESH"] == "on" else None
         self.camera = Camera(cfg["CAMERA_ROTATE"])
         self.programs = ProgramRunner(self.bank)
         threading.Thread(target=self._keep_connected, daemon=True).start()
@@ -109,6 +127,32 @@ class Service:
             log.exception("Ultrasonic sensor failed to start")
             self.problems.append(f"The ultrasonic sensor couldn't start: {exc}")
 
+    def _start_stepper_body(self):
+        from .camera_mount import CameraMount
+        from .gyro import Gyro, LgpioMpu
+        from .stepper import StepperBank
+        if self.cfg["GYRO"] == "on":
+            try:
+                self.gyro = Gyro(LgpioMpu())
+            except Exception as exc:
+                log.warning("Gyro: %s", exc)
+                self.problems.append(f"The gyro isn't answering ({exc}), so turns are estimates. "
+                                     "Check its wiring, or turn it off in Settings")
+        if self.cfg["SERVOS"] == "on":
+            try:
+                self.mount = CameraMount(self.cfg)
+            except Exception as exc:
+                log.warning("Camera servos: %s", exc)
+                self.problems.append(f"The camera servos couldn't start: {exc}")
+        self.bank = StepperBank(self.cfg, guard=self._guard, gyro=self.gyro)
+        if self.cfg["SCREEN"] == "on":
+            try:
+                self.screen = Screen(flip=self.cfg["SCREEN_FLIP"] == "on",
+                                     moving=self.bank.moving)
+            except Exception as exc:
+                log.warning("Screen: %s", exc)
+                self.problems.append(f"The e-paper screen couldn't start: {exc}")
+
     def _guard(self):
         if self.cfg["ULTRASONIC"] != "on":
             return None
@@ -117,13 +161,13 @@ class Service:
         return self.sonar.blocked()
 
     def _keep_connected(self):
-        """Connect to the Build HAT, notice new motors, and restart if the link dies."""
+        """Connect to the motors, notice new ones, and restart if the link dies."""
         while self.bank.hat is None:
             attempt = threading.Thread(target=self._connect_once, daemon=True)
             attempt.start()
             attempt.join(timeout=90)
             if attempt.is_alive():
-                log.error("Build HAT stopped answering during start-up; restarting")
+                log.error("The motors stopped answering during start-up; restarting")
                 os._exit(1)
             if self.bank.hat is None:
                 time.sleep(15)
@@ -141,9 +185,31 @@ class Service:
         try:
             self.bank.connect()
         except Exception as exc:
-            log.warning("Build HAT: %s", exc)
-            self.bank.error = (f"The Build HAT isn't answering ({exc}). "
-                               "Check that it is pushed fully onto the Pi's pins")
+            log.warning("Motors: %s", exc)
+            if self.cfg["BODY"] == "lego":
+                self.bank.error = (f"The Build HAT isn't answering ({exc}). "
+                                   "Check that it is pushed fully onto the Pi's pins")
+            else:
+                self.bank.error = f"The motor pins couldn't be used ({exc})"
+
+    def need_steppers(self):
+        if self.cfg["BODY"] != "steppers":
+            raise HardwareError("Only the stepper body can do that")
+        return self.bank
+
+    def need(self, name, setting):
+        part = getattr(self, name)
+        if part is None:
+            raise HardwareError(f"That part is off or not working. Check {setting} in Settings")
+        return part
+
+    def travel(self, body):
+        result = self.need_steppers().travel(
+            body.get("forward_cm"), body.get("turn_degrees"), body.get("speed") or 100,
+            body.get("wait", True))
+        if self.sonar:
+            result["distance_ahead_cm"] = self.sonar.distance()
+        return result
 
     def status(self):
         volts = self.bank.voltage()
@@ -155,7 +221,19 @@ class Service:
         distance = self.sonar.distance() if self.sonar else None
         if self.sonar and distance is None:
             problems.append("The ultrasonic sensor isn't answering")
-        return {"ready": self.bank.error is None, "problems": problems, "volts": volts,
+        if self.screen and self.screen.problem:
+            problems.append(self.screen.problem)
+        if low_power():
+            problems.append("The Pi isn't getting enough power. Check the power bank and use a "
+                            "short, thick USB cable")
+        heading = self.gyro.heading() if self.gyro else None
+        extras = {"body": self.cfg["BODY"],
+                  "heading_degrees": None if heading is None else round(heading),
+                  "camera_points": dict(self.mount.angles) if self.mount else None,
+                  "sdr": ("plugged in" if plugged_in() else "not plugged in") if self.radio
+                  else "off",
+                  "meshtastic": self.mesh.state if self.mesh else "off"}
+        return {**extras, "ready": self.bank.error is None, "problems": problems, "volts": volts,
                 "motors": self.bank.describe(), "distance_cm": distance,
                 "ultrasonic": self.cfg["ULTRASONIC"],
                 "stop_distance_cm": self.cfg["STOP_DISTANCE_CM"],
@@ -163,9 +241,23 @@ class Service:
                 "max_move_seconds": self.cfg["MAX_MOVE_SECONDS"]}
 
     def stop(self):
-        self.programs.stop()
+        was_running = self.programs.stop()
         self.bank.stop()
+        if was_running:
+            time.sleep(0.15)
+            self.bank.stop()
         return {"stopped": True}
+
+
+def low_power():
+    """True if the Pi has seen its 5 V supply sag."""
+    for path in glob.glob("/sys/class/hwmon/hwmon*/in0_lcrit_alarm"):
+        try:
+            with open(path, encoding="ascii") as f:
+                return f.read().strip() == "1"
+        except OSError:
+            continue
+    return False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -189,7 +281,7 @@ class Handler(BaseHTTPRequestHandler):
     def _guarded(self, func):
         try:
             func()
-        except (HardwareError, CameraError) as exc:
+        except (HardwareError, CameraError, RadioError, MeshError, ScreenError) as exc:
             self._send(409, {"error": str(exc)})
         except (KeyError, TypeError, ValueError) as exc:
             self._send(400, {"error": f"Bad request: {exc!r}"})
@@ -205,6 +297,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, self.service.status())
             elif self.path == "/photo":
                 self._send(200, self.service.camera.photo(), "image/jpeg")
+            elif self.path == "/mesh":
+                self._send(200, {"messages": self.service.need("mesh", "Meshtastic").heard()})
             else:
                 self._send(404, {"error": "Not found"})
         self._guarded(go)
@@ -223,6 +317,29 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/motors":
                 self._send(200, bank.move(dict(body["speeds"]), body.get("seconds"),
                                           body.get("degrees"), body.get("wait", True)))
+            elif self.path == "/travel":
+                self._send(200, self.service.travel(body))
+            elif self.path == "/aim":
+                mount = self.service.need("mount", "the camera servos")
+                self._send(200, mount.aim(body.get("pan"), body.get("tilt")))
+            elif self.path == "/screen":
+                self._send(200, self.service.need("screen", "the e-paper screen").set(
+                    body["face"], body.get("text") or ""))
+            elif self.path == "/radio/scan":
+                chart, signals = self.service.need("radio", "the SDR").scan(
+                    body["start_mhz"], body["stop_mhz"], body.get("seconds") or 10)
+                self._send(200, {"chart": base64.b64encode(chart).decode(), "signals": signals})
+            elif self.path == "/radio/sensors":
+                self._send(200, {"sensors": self.service.need("radio", "the SDR").sensors(
+                    body.get("seconds") or 45, body.get("mhz") or 433.92)})
+            elif self.path == "/radio/planes":
+                self._send(200, {"planes": self.service.need("radio", "the SDR").planes(
+                    body.get("seconds") or 20)})
+            elif self.path == "/mesh/send":
+                self._send(200, self.service.need("mesh", "Meshtastic").send(body["text"]))
+            elif self.path == "/mesh/order":
+                mesh = self.service.mesh
+                self._send(200, {"text": mesh.next_order() if mesh else None})
             elif self.path == "/stop":
                 self._send(200, self.service.stop())
             elif self.path == "/program":

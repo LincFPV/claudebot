@@ -1,0 +1,18 @@
+partdown 3
+part "Micro servo" {
+  color "#2b6fd1"
+  mass 9 g
+  bought
+  designation "SG90 micro servo"
+  // rough: usual SG90 sizes. Copies differ by about half a millimetre.
+  param length = 22.8 mm in 22..23.2 mm "Body length"
+  param width = 12.2 mm in 11.8..12.5 mm "Body width"
+  let mid = 5.3 mm
+  sketch case_plan on xy(-18.4 mm) { case_shape = rect(length, width, center: [mid, 0]) }
+  case_body = extrude(case_plan, 22.7 mm)
+  sketch ear_plan on xy(-2.5 mm) { ears = rect(32.2 mm, width, center: [mid, 0]) - repeat(circle(d: 2.2 mm), at: [[mid - 13.9 mm, 0], [mid + 13.9 mm, 0]]) }
+  ears = extrude(ear_plan, 2.5 mm)
+  sketch gear_plan on case_body.end { gearbox = circle(d: 11.8 mm) + circle(d: 5 mm, center: [6.2 mm, 0]) }
+  gearbox = extrude(gear_plan, 4 mm)
+  frame shaft = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

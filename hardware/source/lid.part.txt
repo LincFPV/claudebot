@@ -1,0 +1,142 @@
+partdown 3
+part "Lid" {
+  use tub = part("tub.part")
+  material "PLA"
+  color "#f3ead6"
+  made by print(walls: 4, infill: 20)
+  or made by print(walls: 4, infill: 20), material "PETG"
+
+  param height = 35 mm in 35..45 mm "Lid height"
+  param wall = 3 mm in 2.4..4 mm "Wall thickness"
+  param neck_y = -28 mm in -28..-20 mm "Neck position"
+  param screen_w = 49.6 mm in 48.6..60 mm "Screen window width"
+  param screen_h = 25.5 mm in 23.8..29 mm "Screen window height"
+  param screen_shift = 0 mm in -6..6 mm "Screen window sideways"
+  let z0 = tub.split_z
+  let top_z = z0 + height
+  let roof = top_z - wall
+  let half_l = tub.body_l / 2
+  let half_w = tub.body_w / 2
+  let run = 23 mm
+  let slope_len = sqrt(run * run + height * height)
+  let sy = run / slope_len
+  let sz = height / slope_len
+  let face_s = 21 mm
+  let arch_r = tub.wheel_d / 2 + 3 mm
+  let axle_z = tub.wheel_d / 2
+
+  // The rounded shell, with a face that leans back.
+  sketch outline_plan on xy(z0) { outline = rect(tub.body_w, tub.body_l, corner: 18 mm) }
+  block = extrude(outline_plan, height)
+  sketch slope_plan on yz {
+    wedge = polygon([[-half_l - 3 mm * sy / sz, z0 - 3 mm], [-half_l + run + 3 mm * sy / sz, top_z + 3 mm], [-half_l - 30 mm, top_z + 3 mm], [-half_l - 30 mm, z0 - 3 mm]])
+  }
+  slope = cut(slope_plan)
+  soft_top = chamfer(edges(block.top, block.sides), 6 mm)
+  hollow = shell(open: block.bottom, wall: wall)
+
+  // Wheel arches, closed off from the inside.
+  sketch ring_plan on yz(tub.mount_x - wall) {
+    dome = circle(r: arch_r + wall, center: [tub.axle_y, axle_z]) & rect(200 mm, 60 mm, center: [tub.axle_y, z0 + 30 mm])
+  }
+  well = extrude(ring_plan, half_w - 1 mm - tub.mount_x + wall)
+  // why: solid between the arch and the roof, so the arch prints without supports.
+  sketch fill_plan on yz(tub.mount_x - wall) { filling = rect(48 mm, roof - 68 mm, center: [tub.axle_y, (roof + 0.5 mm + 68.5 mm) / 2]) }
+  filling = extrude(fill_plan, 9.8 mm)
+  sketch arch_plan on yz(half_w + 1 mm) { arch = circle(r: arch_r, center: [tub.axle_y, axle_z]) }
+  arch = cut(arch_plan, depth: half_w + 1 mm - tub.mount_x)
+  left_well = mirror(well + filling, across: yz)
+  left_arch = mirror(arch, across: yz)
+
+  // Tabs that reach into the tub and take its four side screws.
+  // why: 0.25 mm clear of the tub's wall below the join, and sloped at the top to print without supports.
+  let tab = formula(is: polygon([[half_w - 9 mm, z0 - 9 mm], [half_w - 3.25 mm, z0 - 9 mm], [half_w - 3.25 mm, z0 + 0.2 mm], [half_w - 2.4 mm, z0 + 0.2 mm], [half_w - 2.4 mm, z0 + 14.6 mm], [half_w - 9 mm, z0 + 8 mm]]))
+  sketch front_tab_plan on xz(59.6 mm) { outline = tab() }
+  front_tab = extrude(front_tab_plan, 10.4 mm)
+  sketch rear_tab_plan on xz(-51.5 mm) { outline = tab() }
+  rear_tab = extrude(rear_tab_plan, 11 mm)
+  sketch tab_hole_plan on yz(half_w - 3.25 mm) { tab_holes = repeat(circle(d: 2.7 mm), at: [[-64 mm, 47 mm], [46 mm, 47 mm]]) }
+  tab_holes = cut(tab_hole_plan, depth: 6.5 mm)
+  left_tabs = mirror(front_tab + rear_tab, across: yz)
+  left_tab_holes = mirror(tab_holes, across: yz)
+
+  // The screen: a window in the sloped face, with a bevelled edge.
+  frame face = place(origin: [0, -half_l + face_s * sy, z0 + face_s * sz], z: [0, -sz, sy], x: [1, 0, 0])
+  frame face_in = place(origin: [0, -half_l + face_s * sy + wall * sz, z0 + face_s * sz - wall * sy], z: [0, sz, -sy], x: [1, 0, 0])
+  sketch window_plan on face { window = rect(screen_w, screen_h, center: [screen_shift, 0], corner: 1.5 mm) }
+  window = cut(window_plan, depth: 6 mm)
+  sketch bezel_plan on face { bezel = rect(screen_w + 7 mm, screen_h + 5 mm, center: [screen_shift, 0], corner: 3.5 mm) }
+  bezel = cut(bezel_plan, depth: 1 mm)
+  // Ledges round the e-paper board, and two bosses for its clips.
+  // rough: 65 x 30.2 board. Its screw holes are unconfirmed, so clips hold its ends instead.
+  sketch ledge_plan on face_in {
+    ledge = rect(70 mm, 34.6 mm) - rect(65.8 mm, 31 mm) - rect(100 mm, 20 mm) - rect(44 mm, 60 mm)
+  }
+  ledges = extrude(ledge_plan, 1.8 mm)
+  sketch boss_plan on face_in { bosses = repeat(circle(d: 8 mm), at: [[-37.4 mm, 0], [37.4 mm, 0]]) }
+  bosses = extrude(boss_plan, 3 mm)
+  frame boss_in = place(origin: [0, -half_l + face_s * sy + (wall + 3 mm) * sz, z0 + face_s * sz - (wall + 3 mm) * sy], z: [0, sz, -sy], x: [1, 0, 0])
+  sketch clip_hole_plan on boss_in { clip_holes = repeat(circle(d: 2.7 mm), at: [[-37.4 mm, 0], [37.4 mm, 0]]) }
+  clip_holes = cut(clip_hole_plan, depth: 4.8 mm)
+
+  // The pan servo hangs from two posts, with its shaft through the roof.
+  // rough: SG90 with 27.8 between its screw holes.
+  sketch servo_plan on xy(roof - 5.5 mm) {
+    posts = rect(9 mm, 6.1 mm, center: [0, neck_y - 9.55 mm]) + rect(9 mm, 6.1 mm, center: [0, neck_y + 20.15 mm])
+  }
+  servo_posts = extrude(servo_plan, 6 mm)
+  sketch servo_pilot_plan on xy(roof + 1.2 mm) { pilots = repeat(circle(d: 1.7 mm), at: [[0, neck_y - 8.6 mm], [0, neck_y + 19.2 mm]]) }
+  servo_pilots = cut(servo_pilot_plan, depth: 7 mm)
+  sketch shaft_plan on block.top { opening = slot(from: [0, neck_y], to: [0, neck_y + 5 mm], width: 13 mm) }
+  shaft_opening = cut(shaft_plan, depth: wall + 0.5 mm)
+  // Screws from inside hold the neck's ring.
+  let ring_x = 31.2 mm * sin(45 deg)
+  ring_screws = hole(block.top, at: mirrored([[ring_x, neck_y - ring_x], [ring_x, neck_y + ring_x]], across: y), d: 3.4 mm, depth: wall + 0.5 mm)
+
+  // Ways through for the webcam's plug and the LoRa antenna.
+  sketch pass_plan on block.top { plug = rect(18 mm, 10 mm, center: [0, 17 mm], corner: 3 mm) }
+  plug_way = cut(pass_plan, depth: wall + 0.5 mm)
+  antenna_hole = hole(block.top, at: [42 mm, 60 mm], d: 6.6 mm, depth: wall + 0.5 mm)
+
+  // The radio stick slides in from the back, onto two rails under the roof.
+  // rough: a stick 27 wide and 13 thick.
+  sketch stick_plan on block.back { stick_way = rect(28.4 mm, 13.6 mm, center: [0, roof - 7 mm], corner: 1 mm) }
+  stick_way = cut(stick_plan, depth: 13 mm)
+  sketch rail_plan on xz(-half_l + 8.5 mm) {
+    rail = polygon([[17.2 mm, roof + 0.5 mm], [14.2 mm, roof + 0.5 mm], [14.2 mm, roof - 13.7 mm], [12.7 mm, roof - 15.2 mm], [12.7 mm, roof - 16.4 mm], [17.2 mm, roof - 16.4 mm]])
+    rails = rail + mirror(rail, across: y)
+  }
+  rails = extrude(rail_plan, 35 mm)
+  // A zip tie through these holds the stick.
+  sketch rail_tie_plan on yz { rail_ties = rect(5 mm, 3 mm, center: [54 mm, roof - 4 mm]) }
+  rail_ties = cut(rail_tie_plan, depth: 40 mm, both: true)
+
+  // Boss for the rear door's turn latch.
+  sketch latch_plan on yz(-6 mm) { latch_boss = polygon([[half_l - 2.5 mm, z0 + 1 mm], [half_l - 11 mm, z0 + 1 mm], [half_l - 11 mm, z0 + 10.5 mm], [half_l - 2.5 mm, z0 + 17 mm]]) }
+  latch_boss = extrude(latch_plan, 12 mm)
+  latch_screw = hole(block.back, at: [0, z0 + 6 mm], d: 2.7 mm, depth: 9 mm)
+  // Swung out to the side, the latch's block rests in this notch.
+  sketch park_plan on block.back { park = rect(5.6 mm, 14 mm, center: [40 mm, z0 + 5.5 mm]) }
+  park = cut(park_plan, depth: wall + 0.5 mm)
+
+  // Cooling slots over the Pi and in both sides.
+  sketch roof_vent_plan on block.top {
+    vents = repeat(slot(from: [0, 27 mm], to: [0, 45 mm], width: 3 mm), at: mirrored([[24 mm, 0], [30 mm, 0], [36 mm, 0]], across: y))
+  }
+  roof_vents = cut(roof_vent_plan, depth: wall + 0.5 mm)
+  sketch side_vent_plan on yz { side_vents = repeat(slot(from: [0, 60 mm], to: [0, 72 mm], width: 3 mm), at: row(from: [55 mm, 0], to: [70 mm, 0], count: 4)) }
+  side_vents = cut(side_vent_plan)
+
+  frame latch_pin = place(origin: [0, half_l, z0 + 6 mm], z: [0, 1, 0], x: [-1, 0, 0])
+  frame ring_screw = axis(ring_screws, at: block.top)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(block.top, at: [0, 0])
+  frame ring_seat = place(origin: [0, neck_y, top_z], z: [0, 0, 1])
+  frame pan_axis = place(origin: [0, neck_y, top_z + 0.1 mm], z: [0, 0, 1])
+  frame pan_servo = place(origin: [0, neck_y, roof - 5.5 mm], z: [0, 0, 1], x: [0, 1, 0])
+  frame epaper = place(origin: [0, -half_l + face_s * sy + wall * sz, z0 + face_s * sz - wall * sy], z: [0, -sz, sy], x: [1, 0, 0])
+  frame clip_a = place(origin: [-37.4 mm, -half_l + face_s * sy + (wall + 3 mm) * sz, z0 + face_s * sz - (wall + 3 mm) * sy], z: [0, sz, -sy], x: [1, 0, 0])
+  frame clip_b = place(origin: [37.4 mm, -half_l + face_s * sy + (wall + 3 mm) * sz, z0 + face_s * sz - (wall + 3 mm) * sy], z: [0, sz, -sy], x: [-1, 0, 0])
+  frame stick = place(origin: [0, 36 mm, roof - 0.3 mm], z: [0, 0, 1])
+  frame antenna = axis(antenna_hole, at: block.top)
+}

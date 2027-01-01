@@ -191,6 +191,16 @@ class Handler(BaseHTTPRequestHandler):
             if self.agent.busy:
                 return self._answer("Claude is driving. Press Stop to take over")
             return self._send(200, self.robot.drive(body["left"], body["right"], seconds=0.6))
+        if self.path == "/api/travel":
+            if self.agent.busy:
+                return self._answer("Claude is driving. Press Stop to take over")
+            if body.get("turn_degrees") is not None:
+                return self._send(200, self.robot.turn(float(body["turn_degrees"])))
+            return self._send(200, self.robot.forward(float(body["forward_cm"])))
+        if self.path == "/api/aim":
+            if self.agent.busy:
+                return self._answer("Claude is using the camera. Press Stop to take over")
+            return self._send(200, self.robot.aim(body.get("pan"), body.get("tilt")))
         if self.path == "/api/test-motor":
             if self.agent.busy:
                 return self._answer("Claude is driving. Press Stop to take over")
@@ -220,6 +230,7 @@ def main():
     Handler.auth = Auth()
     Handler.robot = Robot()
     Handler.agent = Agent(Handler.robot)
+    threading.Thread(target=Handler.agent.watch_mesh, daemon=True).start()
     server = ThreadingHTTPServer(("", PORT), Handler)
     server.daemon_threads = True
     log.info("Control page ready on port %s", PORT)

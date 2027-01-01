@@ -1,0 +1,19 @@
+partdown 3
+part "Stepper driver board" {
+  color "#2e7d4f"
+  mass 10 g
+  bought
+  designation "ULN2003 driver board for the 28BYJ-48"
+  // rough: about 35 x 32, but these boards vary. A zip tie holds it, not its holes.
+  param length = 35 mm in 30..36 mm "Length"
+  param width = 32 mm in 28..33 mm "Width"
+  sketch plan on xy { outline = rect(width, length, corner: 1 mm) }
+  board = extrude(plan, 1.6 mm)
+  sketch parts_plan on board.top { chip = rect(7 mm, 20 mm, center: [3 mm, 0]) }
+  chip = extrude(parts_plan, 6 mm)
+  sketch plug_plan on board.top { plug = rect(6 mm, 15 mm, center: [-10 mm, 6 mm]) }
+  plug = extrude(plug_plan, 8 mm)
+  color chip "#33363b"
+  color plug "#f1f1ec"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

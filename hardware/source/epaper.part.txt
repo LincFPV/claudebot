@@ -1,0 +1,24 @@
+partdown 3
+part "E-paper screen" {
+  color "#f3f3ee"
+  mass 25 g
+  bought
+  designation "Waveshare 2.13 inch e-Paper HAT V4"
+  param width = 65 mm in 64.5..65.5 mm "Board width"
+  param height = 30.2 mm in 30..30.7 mm "Board height"
+  // rough: the glass and the parts behind the board are simplified.
+  sketch glass_plan on xy { glass = rect(59.2 mm, 29.2 mm) }
+  glass = extrude(glass_plan, 1.2 mm, down: true)
+  sketch board_plan on xy(-1.2 mm) { board = rect(width, height, corner: 3 mm) }
+  board = extrude(board_plan, 1.6 mm, down: true)
+  sketch pin_plan on board.end { socket = rect(51 mm, 5 mm, center: [0, 11.5 mm]) }
+  socket = extrude(pin_plan, 8.5 mm)
+  sketch cable_plan on board.end { cable_socket = rect(18 mm, 6 mm, center: [0, -10 mm]) }
+  cable_socket = extrude(cable_plan, 6 mm)
+  // Two dark eyes, as the robot draws them.
+  sketch eye_plan on glass.start { eyes = repeat(slot(from: [0, -2 mm], to: [0, 2 mm], width: 6 mm), at: [[-10 mm, 1 mm], [10 mm, 1 mm]]) }
+  eyes = cut(eye_plan, depth: 0.1 mm)
+  color eyes "#2c2f33"
+  color board + socket + cable_socket "#2b4f9e"
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

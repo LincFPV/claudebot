@@ -41,10 +41,11 @@ form.ask{display:flex;gap:8px}form.ask textarea{flex:1;min-height:44px;max-heigh
 #stop{background:var(--stop);border-color:var(--stop);color:#fff;font-weight:700;min-height:52px;width:100%}
 .pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;margin:16px 0}
 .pad button{min-height:64px;padding:0}
+.pads{display:flex;flex-wrap:wrap;gap:4px 36px}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0;display:grid;gap:12px}
 legend{font-weight:650;padding:0 10px 0 0}
 label{display:grid;gap:5px;font-size:.92rem}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
 .motor{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end}
 .check{display:flex;align-items:center;gap:8px;min-height:44px}.check input{width:22px;min-height:22px}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:90vw}
@@ -83,10 +84,17 @@ label{display:grid;gap:5px;font-size:.92rem}
     <section id="drive" hidden>
       <img id="view" alt="What the robot's camera sees">
       <p><button id="refresh" style="margin-top:10px">Take photo</button></p>
-      <div class="pad">
-        <span></span><button data-drive="40,40">Forward</button><span></span>
-        <button data-drive="-30,30">Left</button><span></span><button data-drive="30,-30">Right</button>
-        <span></span><button data-drive="-40,-40">Back</button><span></span>
+      <div class="pads">
+        <div class="pad" role="group" aria-label="Move the robot">
+          <span></span><button data-move="forward">Forward</button><span></span>
+          <button data-move="left">Left</button><span></span><button data-move="right">Right</button>
+          <span></span><button data-move="back">Back</button><span></span>
+        </div>
+        <div class="pad" id="aim" role="group" aria-label="Point the camera" hidden>
+          <span></span><button data-aim="0,15" aria-label="Camera up">Up</button><span></span>
+          <button data-aim="-20,0" aria-label="Camera left">Look left</button><button data-aim="centre" aria-label="Camera straight ahead">Centre</button><button data-aim="20,0" aria-label="Camera right">Look right</button>
+          <span></span><button data-aim="0,-15" aria-label="Camera down">Down</button><span></span>
+        </div>
       </div>
       <p class="soft" id="readings"></p>
     </section>
@@ -98,9 +106,39 @@ label{display:grid;gap:5px;font-size:.92rem}
         <button>Save token</button>
       </fieldset></form>
       <form id="settingsForm">
-        <fieldset><legend>Motors</legend>
+        <fieldset><legend>Robot body</legend>
+          <label>Body <select name="BODY"><option value="steppers">Stepper motors (v2)</option><option value="lego">Build HAT and LEGO motors (v1)</option></select></label>
+        </fieldset>
+        <fieldset data-body="steppers"><legend>Wheels</legend>
+          <p class="soft">Test rolls a wheel the way “forward” goes. If it turns backward, change its Reverse box.</p>
+          <div id="wheels" style="display:grid;gap:12px"></div>
+          <div class="row">
+            <label>Wheel size across, in mm <input name="WHEEL_MM" type="number" min="20" max="200"></label>
+            <label>Gap between the wheels, in mm <input name="WHEEL_GAP_MM" type="number" min="40" max="400"></label>
+          </div>
+          <p class="soft">If it goes too far, raise the wheel size. If it turns too little, raise the gap.</p>
+          <label class="check"><input name="GYRO" type="checkbox"> Gyro is connected</label>
+        </fieldset>
+        <fieldset data-body="steppers"><legend>Camera mount</legend>
+          <label class="check"><input name="SERVOS" type="checkbox"> Camera servos are connected</label>
+          <div class="row">
+            <label>Straighten left or right (degrees) <input name="PAN_CENTRE" type="number" min="-45" max="45"></label>
+            <label>Straighten up or down (degrees) <input name="TILT_CENTRE" type="number" min="-45" max="45"></label>
+          </div>
+          <div class="row">
+            <label class="check"><input type="checkbox" data-list="REVERSE_SERVOS" value="pan"> Left and right are swapped</label>
+            <label class="check"><input type="checkbox" data-list="REVERSE_SERVOS" value="tilt"> Up and down are swapped</label>
+          </div>
+        </fieldset>
+        <fieldset data-body="steppers"><legend>E-paper screen</legend>
+          <label class="check"><input name="SCREEN" type="checkbox"> Screen is connected</label>
+          <label class="check"><input name="SCREEN_FLIP" type="checkbox"> Turn the picture upside down</label>
+        </fieldset>
+        <fieldset data-body="lego"><legend>Motors</legend>
           <p class="soft">Test turns a motor the way “forward” goes. If the wheel turns backward, change its Reverse box.</p>
           <div id="motors" style="display:grid;gap:12px"></div>
+        </fieldset>
+        <fieldset><legend>Limits</legend>
           <div class="row">
             <label>Top speed (10 to 100) <input name="MAX_SPEED" type="number" min="10" max="100"></label>
             <label>Longest move, in seconds <input name="MAX_MOVE_SECONDS" type="number" min="1" max="60"></label>
@@ -113,6 +151,12 @@ label{display:grid;gap:5px;font-size:.92rem}
             <label>Echo pin (GPIO) <input name="ULTRASONIC_ECHO_PIN" type="number" min="2" max="27"></label>
             <label>Stop this far away (cm) <input name="STOP_DISTANCE_CM" type="number" min="5" max="200"></label>
           </div>
+        </fieldset>
+        <fieldset><legend>Radios</legend>
+          <label class="check"><input name="RADIO" type="checkbox"> Let Claude listen with the SDR</label>
+          <label class="check"><input name="MESH" type="checkbox"> Use the Meshtastic radio</label>
+          <label>Your Meshtastic node ID <input name="MESH_OWNER" placeholder="!a1b2c3d4" autocapitalize="none" autocomplete="off"></label>
+          <p class="soft">Only direct messages from this node can control the robot. Text it “stop” to stop it.</p>
         </fieldset>
         <fieldset><legend>Claude and camera</legend>
           <label>Describe the robot <textarea name="ROBOT_DESCRIPTION" rows="3" placeholder="Four wheels, two on each side. The camera is 10 cm off the floor."></textarea></label>
@@ -139,7 +183,7 @@ label{display:grid;gap:5px;font-size:.92rem}
 
 <script>
 const $ = id => document.getElementById(id);
-let last = 0, busy = false, running = false, canClear = false, toastTimer;
+let body = 'steppers', points = {pan: 0, tilt: 0}, last = 0, busy = false, running = false, canClear = false, toastTimer;
 
 function toast(text) {
   $('toast').textContent = text; $('toast').hidden = false;
@@ -175,7 +219,7 @@ $('gate').onsubmit = async e => {
 };
 
 // ---- chat ----
-const LABELS = {look: 'Looking', drive: 'Driving', move_motors: 'Moving motors', stop: 'Stopping', status: 'Checking itself', run_program: 'Running a program', remember: 'Saving a note'};
+const LABELS = {look: 'Looking', go: 'Going', show_screen: 'Showing on the screen', radio_scan: 'Scanning the airwaves', radio_decode: 'Listening for', mesh_read: 'Reading mesh messages', mesh_send: 'Texting you', drive: 'Driving', move_motors: 'Moving motors', stop: 'Stopping', status: 'Checking itself', run_program: 'Running a program', remember: 'Saving a note'};
 function add(cls, text) {
   const el = document.createElement('div'); el.className = 'm ' + cls;
   if (text !== undefined) el.textContent = text;
@@ -191,7 +235,11 @@ function show(ev) {
     if (code) { const pre = document.createElement('pre'); pre.textContent = code; el.append(pre); }
   } else if (ev.kind === 'result') {
     let text = ev.text;
-    try { const r = JSON.parse(text); if ('motors' in r) return; text = [r.why, ...(r.notes || []), r.output].filter(Boolean).join('\n') || text; } catch {}
+    try { const r = JSON.parse(text); if ('motors' in r) return;
+      if (r.strongest) r.why = r.strongest.length ? 'Strongest: ' + r.strongest.slice(0, 5).map(x => x.mhz + ' MHz').join(', ') : 'Nothing stood out';
+      for (const [k, one] of [['planes', 'plane'], ['sensors', 'gadget'], ['overheard', 'message']]) if (r[k]) r.why = r[k].length + ' ' + one + (r[k].length === 1 ? '' : 's') + ' heard';
+      if (r.sent) r.why = 'Sent'; if (r.accepted) return;
+      text = [r.why, ...(r.notes || []), r.output].filter(Boolean).join('\n') || text; } catch {}
     add('result' + (ev.failed ? ' failed' : ''), text);
   } else if (ev.kind === 'photo') {
     const img = document.createElement('img'); img.src = '/api/photo/' + ev.id; img.alt = 'Photo Claude took';
@@ -226,7 +274,8 @@ async function health() {
     try {
       const s = await api('status');
       text = s.problems.join(' ');
-      $('readings').textContent = [s.volts != null && 'Power ' + s.volts + ' V', s.distance_cm != null && s.distance_cm + ' cm ahead'].filter(Boolean).join(', ');
+      body = s.body; $('aim').hidden = !s.camera_points; points = s.camera_points || points;
+      $('readings').textContent = [s.volts != null && 'Power ' + s.volts + ' V', s.distance_cm != null && s.distance_cm + ' cm ahead', s.heading_degrees != null && 'Heading ' + s.heading_degrees + '°', s.sdr !== 'off' && 'SDR ' + s.sdr, s.meshtastic !== 'off' && 'Meshtastic ' + s.meshtastic].filter(Boolean).join(', ');
     } catch (err) { text = err.message; }
     $('health').textContent = text; $('health').hidden = !text;
     await new Promise(r => setTimeout(r, 6000));
@@ -240,10 +289,16 @@ const refresh = act(async () => {
   URL.revokeObjectURL($('view').src); $('view').src = URL.createObjectURL(await res.blob());
 });
 $('refresh').onclick = refresh;
-document.querySelectorAll('[data-drive]').forEach(b => b.onclick = act(async () => {
-  const [left, right] = b.dataset.drive.split(',').map(Number);
-  const r = await api('drive', {left, right});
+const MOVES = {forward: [{forward_cm: 10}, [40, 40]], back: [{forward_cm: -10}, [-40, -40]], left: [{turn_degrees: -30}, [-30, 30]], right: [{turn_degrees: 30}, [30, -30]]};
+document.querySelectorAll('[data-move]').forEach(b => b.onclick = act(async () => {
+  const [travel, [left, right]] = MOVES[b.dataset.move];
+  const r = body === 'lego' ? await api('drive', {left, right}) : await api('travel', travel);
   if (!r.finished) toast(r.why);
+  refresh();
+}));
+document.querySelectorAll('[data-aim]').forEach(b => b.onclick = act(async () => {
+  const [pan, tilt] = b.dataset.aim === 'centre' ? [-points.pan, -points.tilt] : b.dataset.aim.split(',').map(Number);
+  points = await api('aim', {pan: points.pan + pan, tilt: points.tilt + tilt});
   refresh();
 }));
 
@@ -255,17 +310,28 @@ for (const p of 'ABCD') {
   row.querySelector('button').onclick = act(async () => { const r = await api('test-motor', {port: p}); if (!r.finished) toast(r.why); });
   $('motors').append(row);
 }
+for (const side of ['left', 'right']) {
+  const row = document.createElement('div'); row.className = 'motor';
+  row.innerHTML = `<span class="check">${side === 'left' ? 'Left' : 'Right'} wheel</span><label class="check"><input type="checkbox" data-list="REVERSE_WHEELS" value="${side}"> Reverse</label><button type="button">Test</button>`;
+  row.querySelector('button').onclick = act(async () => { const r = await api('test-motor', {port: side}); if (!r.finished) toast(r.why); });
+  $('wheels').append(row);
+}
+const showBody = () => form.querySelectorAll('[data-body]').forEach(f => f.hidden = f.dataset.body !== form.elements.BODY.value);
+form.elements.BODY.onchange = showBody;
 async function loadSettings() {
   const {settings: s, token_set} = await api('settings');
   $('tokenState').textContent = token_set ? 'A token is saved. Paste a new one to replace it.' : 'No token yet. On your computer, run “claude setup-token” and paste the result here.';
   for (const [k, v] of Object.entries(s)) { const el = form.elements[k]; if (el) el.type === 'checkbox' ? el.checked = v === 'on' : el.value = v; }
   const rev = s.REVERSE_MOTORS.split(',');
   form.querySelectorAll('[data-reverse]').forEach(c => c.checked = rev.includes(c.dataset.reverse));
+  form.querySelectorAll('[data-list]').forEach(c => c.checked = s[c.dataset.list].split(',').includes(c.value));
+  showBody();
 }
 form.onsubmit = act(async () => {
   const settings = {};
   for (const el of form.elements) if (el.name) settings[el.name] = el.type === 'checkbox' ? (el.checked ? 'on' : 'off') : el.value;
   settings.REVERSE_MOTORS = [...form.querySelectorAll('[data-reverse]:checked')].map(c => c.dataset.reverse).join(',');
+  for (const key of ['REVERSE_WHEELS', 'REVERSE_SERVOS']) settings[key] = [...form.querySelectorAll(`[data-list=${key}]:checked`)].map(c => c.value).join(',');
   await api('settings', {settings}); toast('Saved. The motors reconnect in a few seconds');
 });
 $('tokenForm').onsubmit = act(async () => { await api('token', {token: $('token').value}); $('token').value = ''; toast('Token saved'); loadSettings(); });

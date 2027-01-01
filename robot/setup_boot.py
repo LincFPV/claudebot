@@ -189,8 +189,13 @@ def report():
     lines += [f"Claude token: {'saved' if token else 'MISSING'}"]
     if status:
         plugged = [f"{p} ({m['type']})" for p, m in status["motors"].items() if m["connected"]]
-        volts = "unknown" if status["volts"] is None else f"{status['volts']} V"
-        lines += [f"Motors: {', '.join(plugged) or 'none found'}", f"Motor power: {volts}"]
+        lines += [f"Motors: {', '.join(plugged) or 'none found'}"]
+        if status["volts"] is not None:
+            lines += [f"Motor power: {status['volts']} V"]
+        if status["body"] == "steppers":
+            gyro = "working" if status["heading_degrees"] is not None else "not working or off"
+            lines += [f"Gyro: {gyro}"]
+        lines += [f"SDR: {status['sdr']}", f"Meshtastic radio: {status['meshtastic']}"]
         lines += [f"Problem: {p}" for p in status["problems"]]
     else:
         lines += ["Problem: the hardware service isn't answering"]

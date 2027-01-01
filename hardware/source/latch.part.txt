@@ -1,0 +1,20 @@
+partdown 3
+part "Turn latch" {
+  material "PLA"
+  color "#2f6f78"
+  made by print(walls: 5, infill: 100)
+  or made by print(walls: 5, infill: 100), material "PETG"
+  param width = 12 mm in 10..12 mm "Latch width"
+  param finger_t = 1.8 mm in 1.4..2.2 mm "Finger thickness"
+  // Seen from the side: a stiff bar over the door's top edge, then a springy finger.
+  // why: the block on the finger drops into a slot in the door, so the latch can't turn by itself. A fingertip under the lip lifts it 2 mm to free it.
+  sketch plan on yz(-width / 2) {
+    outline = polygon([[10 mm, 0], [10 mm, 5.5 mm], [-13 mm, 5.5 mm], [-16.5 mm, finger_t], [-42 mm, finger_t], [-45 mm, 5.4 mm], [-46.4 mm, 4.2 mm], [-42.4 mm, 0], [-42.4 mm, -2 mm], [-37.6 mm, -2 mm], [-37.6 mm, 0]])
+  }
+  bar = extrude(plan, width)
+  // Turns on one M3 screw into the lid.
+  sketch pin_plan on xy(-1 mm) { pin = circle(d: 3.4 mm) }
+  pin = cut(pin_plan)
+  frame seat = place(origin: [0, 0, -0.1 mm], z: [0, 0, 1])
+  frame print_bed = place(bar.left, at: [-20 mm, 2 mm])
+}

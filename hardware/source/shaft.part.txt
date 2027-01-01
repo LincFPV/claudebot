@@ -1,0 +1,14 @@
+partdown 3
+part "Motor shaft" {
+  color "#c9a24a"
+  mass 2 g
+  bought
+  designation ""
+  // Comes with the motor. Drawn apart so that it can turn.
+  param reach = 10 mm in 8..10 mm "Shaft end from the motor's face"
+  sketch rod_plan on xy(1.6 mm) { rod = circle(d: 5 mm) }
+  rod = extrude(rod_plan, 2.4 mm)
+  sketch flat_plan on xy(4 mm) { flats = circle(d: 5 mm) & rect(10 mm, 3 mm) }
+  flats = extrude(flat_plan, reach - 4 mm)
+  frame root = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

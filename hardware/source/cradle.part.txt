@@ -1,0 +1,54 @@
+partdown 3
+part "Camera cradle" {
+  use cam = part("webcam.part")
+  material "PLA"
+  color "#e08a3c"
+  made by print(walls: 5, infill: 40)
+  or made by print(walls: 5, infill: 40), material "PETG"
+
+  param arm_in = 18.2 mm in 18..21 mm "Half the gap between the arms"
+  param arm_t = 6 mm in 5.5..8 mm "Arm thickness"
+  param cup_t = 4 mm in 3..5 mm "Cup thickness"
+  param cup_gap = 0.4 mm in 0.2..1.5 mm "Room round the webcam"
+  let shelf_z = 17 mm
+  let r_in = cam.height / 2 + cup_gap
+  let r_out = r_in + cup_t
+  let half = cam.width / 2 - cam.height / 2
+  let mid_z = shelf_z + r_out
+  // The cup reaches from 9 mm behind the webcam's face to 18 mm, short of the clip.
+  let front_y = -7 mm
+  let cup_d = 9 mm
+
+  // why: everything is flush at the front, so it prints face down with no supports, and its layers run along the loads.
+  // Two arms that hang down either side of the neck.
+  sketch arm_plan on yz(arm_in) { outline = (circle(d: 18 mm) + rect(18 mm, shelf_z + 1.8 mm, center: [0, (shelf_z + 1.8 mm) / 2])) & rect(16 mm, 80 mm, center: [front_y + 8 mm, 0]) }
+  arm = extrude(arm_plan, arm_t)
+  right_arm = mirror(arm, across: yz)
+  // The cup that hugs the webcam's round ends.
+  // why: it starts 9 mm behind the webcam's face, so the sliding shutter never touches it.
+  sketch cup_plan on xz(-front_y) {
+    low_out = slot(from: [-half, mid_z], to: [half, mid_z], width: 2 * r_out) & rect(200 mm, 60 mm, center: [0, mid_z - 30 mm])
+    high_out = rect(2 * (half + r_out), 11 mm, center: [0, mid_z + 5.5 mm])
+    low_in = slot(from: [-half, mid_z], to: [half, mid_z], width: 2 * r_in)
+    high_in = rect(2 * (half + r_in), 40 mm, center: [0, mid_z + 20 mm])
+    outline = low_out + high_out - low_in - high_in
+  }
+  cup = extrude(cup_plan, cup_d, down: true)
+  // Slots for one zip tie that goes over the top of the webcam and through both sides.
+  sketch tie_plan on yz { tie = rect(5.4 mm, 2.6 mm, center: [front_y + cup_d / 2, mid_z + 7 mm], corner: 0.8 mm) }
+  tie_slots = cut(tie_plan)
+
+  // Pocket for the tilt servo's horn, with a hole through for its screw.
+  // rough: a one-armed horn 17 long from its middle and 5.4 wide.
+  sketch horn_plan on yz(arm_in + 3.9 mm) { horn = slot(from: [0, 0], to: [0, 14.4 mm], width: 5.8 mm) + circle(d: 7.8 mm) }
+  horn_pocket = cut(horn_plan, depth: 3.9 mm)
+  horn_screw = hole(arm.right, at: [0, 0], d: 5.6 mm, depth: arm_t)
+  // An M3 screw goes through the other arm into the neck.
+  sketch pivot_plan on yz(-arm_in + 1 mm) { pivot = circle(d: 3.3 mm) }
+  pivot = cut(pivot_plan, depth: arm_t + 2 mm)
+
+  frame axis = place(origin: [0, 0, 0], z: [-1, 0, 0], x: [0, 0, 1])
+  frame print_bed = place(cup.front, at: [0, mid_z])
+  frame cam_seat = place(origin: [0, 0, shelf_z + cup_t + 0.05 mm], z: [0, 0, 1])
+  frame horn_seat = place(origin: [arm_in - 0.6 mm, 0, 0], z: [1, 0, 0], x: [0, 0, 1])
+}

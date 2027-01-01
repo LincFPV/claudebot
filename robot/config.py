@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 
 CONFIG_PATH = os.environ.get("CLAUDEBOT_CONFIG", "/etc/claudebot/config.json")
 PORTS = ("A", "B", "C", "D")
@@ -9,18 +10,37 @@ ROLES = ("left", "right", "other", "none")
 
 # GPIO pins the Build HAT itself needs (22 is its BOOT0 line, used for firmware loading).
 HAT_PINS = {0, 1, 4, 14, 15, 16, 17, 22}
+# GPIO pins the stepper body uses: gyro, camera servos, the two motor driver boards, then the screen.
+STEPPER_PINS = {2, 3, 17, 27, 5, 6, 13, 19, 12, 16, 20, 21, 4, 7, 8, 9, 10, 11, 18, 22, 25}
+
+# lego: Build HAT and LEGO motors (v1). steppers: two small stepper motors (v2).
+BODIES = ("steppers", "lego")
 
 DEFAULTS = {
     "CLAUDE_MODEL": "",
     "MAX_TURNS": 60,
     "ROBOT_DESCRIPTION": "",
+    "BODY": "steppers",
+    "WHEEL_MM": 72,
+    "WHEEL_GAP_MM": 118,
+    "REVERSE_WHEELS": "right",
+    "GYRO": "on",
+    "SERVOS": "on",
+    "PAN_CENTRE": 0,
+    "TILT_CENTRE": 0,
+    "REVERSE_SERVOS": "",
+    "SCREEN": "on",
+    "SCREEN_FLIP": "off",
+    "RADIO": "on",
+    "MESH": "on",
+    "MESH_OWNER": "",
     "MOTOR_A": "left",
     "MOTOR_B": "right",
     "MOTOR_C": "left",
     "MOTOR_D": "right",
     "REVERSE_MOTORS": "A,C",
-    "MAX_SPEED": 60,
-    "MAX_MOVE_SECONDS": 10,
+    "MAX_SPEED": 90,
+    "MAX_MOVE_SECONDS": 20,
     "CAMERA_ROTATE": 0,
     "ULTRASONIC": "off",
     "ULTRASONIC_TRIG_PIN": 23,
@@ -30,6 +50,10 @@ DEFAULTS = {
 
 RANGES = {
     "MAX_TURNS": (1, 1000),
+    "WHEEL_MM": (20, 200),
+    "WHEEL_GAP_MM": (40, 400),
+    "PAN_CENTRE": (-45, 45),
+    "TILT_CENTRE": (-45, 45),
     "MAX_SPEED": (10, 100),
     "MAX_MOVE_SECONDS": (1, 60),
     "ULTRASONIC_TRIG_PIN": (2, 27),
@@ -38,12 +62,20 @@ RANGES = {
 }
 
 
+def _names(text, allowed, key, problems):
+    """Tidy a comma-separated list, dropping anything that isn't allowed."""
+    names = [n.strip().lower() for n in text.split(",") if n.strip()]
+    if any(n not in allowed for n in names):
+        problems.append(f"{key} can only list {' and '.join(allowed)}")
+    return ",".join(sorted(set(names) & set(allowed)))
+
+
 def validate(raw):
     """Return (settings, problems). A bad value falls back to its default."""
     cfg, problems = dict(DEFAULTS), []
     for key, default in DEFAULTS.items():
         if key not in raw or raw[key] in ("", None):
-            if key in ("REVERSE_MOTORS",) and key in raw:
+            if key.startswith("REVERSE_") and key in raw:
                 cfg[key] = ""
             continue
         value = raw[key]
@@ -78,11 +110,25 @@ def validate(raw):
         reverse = [p for p in reverse if p in PORTS]
     cfg["REVERSE_MOTORS"] = ",".join(sorted(set(reverse)))
 
-    cfg["ULTRASONIC"] = "on" if cfg["ULTRASONIC"].lower() in ("on", "yes", "true", "1") else "off"
+    cfg["BODY"] = cfg["BODY"].lower()
+    if cfg["BODY"] not in BODIES:
+        problems.append("BODY must be steppers or lego, so I used steppers")
+        cfg["BODY"] = "steppers"
+    cfg["REVERSE_WHEELS"] = _names(cfg["REVERSE_WHEELS"], ("left", "right"),
+                                   "REVERSE_WHEELS", problems)
+    cfg["REVERSE_SERVOS"] = _names(cfg["REVERSE_SERVOS"], ("pan", "tilt"),
+                                   "REVERSE_SERVOS", problems)
+    cfg["MESH_OWNER"] = cfg["MESH_OWNER"].lower()
+    if cfg["MESH_OWNER"] and not re.fullmatch(r"![0-9a-f]{8}", cfg["MESH_OWNER"]):
+        problems.append("MESH_OWNER must be a node ID such as !a1b2c3d4")
+        cfg["MESH_OWNER"] = ""
+    for key in ("ULTRASONIC", "GYRO", "SERVOS", "SCREEN", "SCREEN_FLIP", "RADIO", "MESH"):
+        cfg[key] = "on" if cfg[key].lower() in ("on", "yes", "true", "1") else "off"
     if cfg["ULTRASONIC"] == "on":
         pins = (cfg["ULTRASONIC_TRIG_PIN"], cfg["ULTRASONIC_ECHO_PIN"])
-        if pins[0] == pins[1] or any(p in HAT_PINS for p in pins):
-            problems.append("The ultrasonic pins clash with each other or with the Build HAT, "
+        taken = HAT_PINS if cfg["BODY"] == "lego" else STEPPER_PINS
+        if pins[0] == pins[1] or any(p in taken for p in pins):
+            problems.append("The ultrasonic pins clash with each other or with the motor pins, "
                             "so the sensor is off. GPIO23 and GPIO24 are safe choices")
             cfg["ULTRASONIC"] = "off"
     return cfg, problems

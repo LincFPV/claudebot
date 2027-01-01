@@ -1,0 +1,22 @@
+partdown 3
+part "Neck ring" {
+  material "PLA"
+  color "#2f6f78"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PETG"
+
+  param outer = 70 mm in 70..76 mm "Ring size"
+  param rise = 8 mm in 8..10 mm "Ring height"
+  // Holds the neck's rim down on the lid, with room for it to turn.
+  sketch plan on xy { outline = circle(d: outer) }
+  block = extrude(plan, rise)
+  opening = hole(block.top, at: [0, 0], d: 46 mm)
+  sketch seat_plan on block.bottom { seat_shape = circle(d: 57 mm) }
+  rim_seat = cut(seat_plan, depth: 5.8 mm)
+  soft_edge = chamfer(edges(block.top, block.sides), 2 mm)
+  // Pilot holes for four M3 screws from inside the lid.
+  let r = 31.2 mm * sin(45 deg)
+  pilots = hole(block.bottom, at: mirrored([[r, r]], across: both), d: 2.7 mm, depth: 6 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(block.top, at: [0, 0])
+}

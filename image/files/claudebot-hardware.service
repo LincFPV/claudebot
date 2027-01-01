@@ -1,12 +1,14 @@
 [Unit]
-Description=ClaudeBot: motors, camera and distance sensor
+Description=ClaudeBot: motors, camera, sensors and radios
 After=claudebot-setup.service
 StartLimitIntervalSec=0
 
 [Service]
 User=robot
 Group=robot
-SupplementaryGroups=dialout gpio video render
+SupplementaryGroups=dialout gpio i2c spi plugdev video render
+# Lets the stepper timing run ahead of everything else
+LimitRTPRIO=10
 Environment=PYTHONPATH=/opt/claudebot
 Environment=HOME=/var/lib/claudebot-programs
 StateDirectory=claudebot-programs

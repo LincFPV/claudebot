@@ -1,0 +1,13 @@
+partdown 3
+part "Small screw" {
+  material "1018 steel"
+  color "#a9afb5"
+  bought
+  designation "M2 × {length:mm} self-tapping screw"
+  param length = 6 mm in 4..10 mm "Length"
+  sketch head_plan on xy { head = circle(d: 3.8 mm) }
+  head = extrude(head_plan, 1.4 mm)
+  sketch shank_plan on xy { shank = circle(d: 2 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

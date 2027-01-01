@@ -1,0 +1,18 @@
+partdown 3
+part "LoRa antenna" {
+  color "#3a3d42"
+  mass 8 g
+  bought
+  designation "Antenna that came with the LoRa board"
+  // rough: a stub 50 tall. Yours may be a longer whip.
+  param tall = 50 mm in 30..200 mm "Antenna height"
+  sketch nut_plan on xy { nut = ngon(6, across: 8 mm) }
+  nut = extrude(nut_plan, 2.5 mm)
+  sketch rod_plan on nut.end { rod = circle(d: 9.6 mm) }
+  rod = extrude(rod_plan, tall)
+  soft = fillet(edges(rod.end, rod.sides), 3 mm)
+  sketch thread_plan on xy { stem = circle(d: 6.2 mm) }
+  stem = extrude(thread_plan, 9 mm, down: true)
+  color nut + stem "#c9a24a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

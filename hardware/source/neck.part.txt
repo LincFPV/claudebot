@@ -1,0 +1,52 @@
+partdown 3
+part "Neck" {
+  material "PLA"
+  color "#e08a3c"
+  made by print(walls: 5, infill: 40)
+  or made by print(walls: 5, infill: 40), material "PETG"
+
+  param axis_h = 36 mm in 34..45 mm "Tilt axis height"
+  param width = 34 mm in 34..40 mm "Neck width"
+  // why: thick walls beside the servo's pocket, where a twist would crack it first.
+  param depth = 22 mm in 18..24 mm "Neck depth"
+  param rim_t = 5.4 mm in 5.2..6 mm "Rim thickness"
+  let mid = axis_h - 5.3 mm
+
+  // The turning base. The ring on the lid holds its rim down.
+  sketch flange_plan on xy { rim = circle(d: 56 mm) }
+  flange = extrude(flange_plan, rim_t)
+  // The neck itself, rounded at the top so the camera's shelf can swing over it.
+  sketch column_plan on flange.top { outline = rect(width, depth, corner: 5 mm) }
+  column = extrude(column_plan, axis_h + 14 mm - rim_t)
+  crown = fillet(edges(column.top, column.side(outline.top) + column.side(outline.bottom)), 7 mm)
+
+  // Pocket for the tilt servo, which goes in from the robot's left side.
+  // rough: an SG90 with a 22.8 x 12.2 body, 32.2 over its ears.
+  sketch body_plan on yz(width / 2) { body = rect(12.6 mm, 23.3 mm, center: [0, mid]) }
+  body_pocket = cut(body_plan, depth: 26.6 mm)
+  sketch ear_plan on yz(width / 2) { ears = rect(12.6 mm, 33 mm, center: [0, mid]) }
+  ear_pocket = cut(ear_plan, depth: 10.4 mm)
+  sketch pilot_plan on yz(width / 2) { pilots = repeat(circle(d: 1.7 mm), at: [[0, mid - 13.9 mm], [0, mid + 13.9 mm]]) }
+  pilots = cut(pilot_plan, depth: 18.4 mm)
+  // The servo's lead leaves through the back.
+  sketch lead_plan on column.back { lead = rect(6 mm, 8 mm, center: [6.4 mm, mid - 13 mm], corner: 1.5 mm) }
+  lead_way = cut(lead_plan, depth: 14 mm)
+
+  // Pocket for the pan servo's two-armed horn, and a way down for a screwdriver.
+  // rough: a horn 33 long and 5.4 wide, with a 7 mm hub.
+  sketch horn_plan on flange.bottom { horn = slot(from: [-14.4 mm, 0], to: [14.4 mm, 0], width: 5.8 mm) + circle(d: 7.8 mm) }
+  horn_pocket = cut(horn_plan, depth: 4.4 mm)
+  sketch driver_plan on xy(axis_h + 15 mm) { way = circle(d: 5.6 mm) }
+  // why: leaves a skin 0.3 mm thick over the servo's pocket, so its ceiling prints as a clean bridge. The screwdriver pokes through it.
+  driver_way = cut(driver_plan, depth: axis_h + 15 mm - mid - 11.95 mm)
+  sketch lower_plan on xy(mid) { lower_way = circle(d: 5.6 mm) }
+  lower_way = cut(lower_plan, depth: mid - 3 mm)
+  // The other arm of the camera's cradle turns on an M3 screw here.
+  pivot_hole = hole(column.left, at: [0, axis_h], d: 2.7 mm, depth: 7 mm)
+
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(flange.bottom, at: [0, 0])
+  frame tilt = place(origin: [0, 0, axis_h], z: [-1, 0, 0], x: [0, 0, 1])
+  frame servo = place(origin: [width / 2 - 7.9 mm, 0, axis_h], z: [1, 0, 0], x: [0, 0, -1])
+  frame horn_seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

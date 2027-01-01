@@ -1,0 +1,152 @@
+partdown 3
+assembly "ClaudeBot v2" {
+  // Left and right are the robot's own. It faces -Y, so its left is +X.
+  // Sizes that several parts share.
+  param bank_l = 98 mm in 90..100 mm "Power bank length"
+  param bank_w = 53.6 mm in 52.6..54 mm "Power bank bay width"
+  param wheel_d = 72 mm in 68..80 mm "Wheel size with its band"
+
+  // Printed parts.
+  use tub = part("tub.part", wheel_d: wheel_d, bank_w: bank_w)
+  use deck = part("deck.part")
+  use lid = part("lid.part")
+  use ring = part("ring.part")
+  use neck = part("neck.part")
+  use cradle = part("cradle.part")
+  use wheels = part("wheel.part", tread_d: wheel_d, copies: 2)
+  use rear_skid = part("skid.part", drop: tub.ground)
+  // why: 6 mm off the floor. Any lower, and it rides up on a rug's edge and lifts the wheels. It only stops the nose dipping far.
+  use nose_pad = part("skid.part", drop: tub.ground - 6 mm, bar_t: 3 mm, shift: 0 mm)
+  use door = part("door.part", bank_l: bank_l)
+  use latch = part("latch.part")
+  use clips = part("clip.part", copies: 2)
+  use keeper = part("keeper.part")
+  use motor_posts = part("nutpost.part", copies: 4)
+
+  // Parts that you already have.
+  use bank = part("bank.part", length: bank_l)
+  use pi = part("pi4.part")
+  use motors = part("motor.part", copies: 2)
+  use shafts = part("shaft.part", copies: 2)
+  use drivers = part("driver.part", copies: 2)
+  use servos = part("servo.part", copies: 2)
+  use pan_horn = part("horn.part", arms: 2)
+  use tilt_horn = part("horn.part", arms: 1)
+  use webcam = part("webcam.part")
+  use sonar = part("sonar.part")
+  use gyro = part("gyro.part")
+  use screen = part("epaper.part")
+  use lora = part("lora.part")
+  use antenna = part("antenna.part")
+  use stick = part("sdr.part")
+  use bread = part("breadboard.part")
+  use motor_screws = part("screw.part", length: 10 mm, copies: 4)
+  use deck_screws = part("screw.part", length: 12 mm, copies: 4)
+  use skid_screws = part("screw.part", length: 10 mm, copies: 4)
+  use lid_screws = part("screw.part", length: 8 mm, copies: 4)
+  use ring_screws = part("screw.part", length: 8 mm, copies: 4)
+  use clip_screws = part("screw.part", length: 6 mm, copies: 2)
+  use latch_screw = part("screw.part", length: 12 mm)
+  use bank_screws = part("screw.part", length: 12 mm, copies: 3)
+  use sunk_screw = part("screw.part", length: 12 mm)
+  use bank_bands = part("bank_band.part", copies: 2)
+  use pivot_screw = part("screw.part", length: 12 mm)
+  use pi_screws = part("small_screw.part", length: 6 mm, copies: 4)
+  use gyro_screws = part("small_screw.part", length: 6 mm, copies: 2)
+  use tyres = part("tyre.part", size: wheel_d, copies: 2)
+
+  // The lower half and what stands in it.
+  frame deck_place = place(origin: [0, 0, 42.5 mm], z: [0, 0, 1])
+  frame here = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame keeper_place = place(origin: [0, -74.4 mm, 13 mm], z: [0, 0, 1])
+  joint deck_on = fixed(deck_place, deck.seat, same_way: true)
+  joint bank_in = fixed(tub.bank, bank.seat, same_way: true)
+  joint motor_left = fixed(tub.motor_left, motors[0].shaft, same_way: true)
+  joint motor_right = fixed(tub.motor_right, motors[1].shaft, same_way: true)
+  joint driver_left = fixed(tub.driver_left, drivers[0].seat, same_way: true)
+  joint driver_right = fixed(tub.driver_right, drivers[1].seat, same_way: true)
+  joint gyro_on = fixed(tub.gyro, gyro.seat, same_way: true)
+  joint sonar_in = fixed(tub.sonar, sonar.face, same_way: true)
+  joint keeper_in = fixed(keeper_place, keeper.seat, same_way: true)
+  joint skid_a = fixed(tub.skid_back, rear_skid.seat, same_way: true)
+  joint skid_b = fixed(tub.skid_front, nose_pad.seat, same_way: true)
+  joint door_in = fixed(here, door.seat, same_way: true)
+
+  // The wheels, each turning with its motor's shaft. They have no limits.
+  joint wheel_left = revolute(tub.wheel_left, wheels[0].outer, same_way: true)
+  joint wheel_right = revolute(tub.wheel_right, wheels[1].outer, same_way: true)
+  joint tyre_left = fixed(wheels[0].outer, tyres[0].middle, same_way: true)
+  joint tyre_right = fixed(wheels[1].outer, tyres[1].middle, same_way: true)
+  joint shaft_left = fixed(wheels[0].motor_face, shafts[0].root, same_way: true)
+  joint shaft_right = fixed(wheels[1].motor_face, shafts[1].root, same_way: true)
+
+  // On the deck.
+  joint pi_on = fixed(deck.pi, pi.seat, same_way: true)
+  joint lora_on = fixed(deck.pico, lora.seat, same_way: true)
+  joint bread_on = fixed(deck.bread, bread.seat, same_way: true)
+
+  // The lid and what it carries.
+  joint lid_on = fixed(here, lid.seat, same_way: true)
+  joint latch_turn = revolute(lid.latch_pin, latch.seat, same_way: true, limit: 0..90 deg, at: 0 deg)
+  joint screen_in = fixed(lid.epaper, screen.face, same_way: true)
+  joint clip_a = fixed(lid.clip_a, clips[0].seat, same_way: true)
+  joint clip_b = fixed(lid.clip_b, clips[1].seat, same_way: true)
+  joint ring_on = fixed(lid.ring_seat, ring.seat, same_way: true)
+  joint antenna_on = fixed(lid.antenna, antenna.seat, same_way: true)
+  joint stick_in = fixed(lid.stick, stick.seat, same_way: true)
+  joint pan_servo = fixed(lid.pan_servo, servos[0].shaft, same_way: true)
+
+  // The neck turns, and the head nods. The robot's code uses the same limits.
+  joint pan = revolute(lid.pan_axis, neck.base, same_way: true, limit: -80..80 deg, at: 0 deg)
+  joint pan_horn_in = fixed(neck.horn_seat, pan_horn.seat, same_way: true)
+  joint tilt_servo = fixed(neck.servo, servos[1].shaft, same_way: true)
+  joint tilt = revolute(neck.tilt, cradle.axis, same_way: true, limit: -30..60 deg, at: 0 deg)
+  joint tilt_horn_in = fixed(cradle.horn_seat, tilt_horn.seat, same_way: true)
+  joint cam_on = fixed(cradle.cam_seat, webcam.seat, same_way: true)
+
+  // Screws. Each cuts its own thread in the plastic.
+  joint post_1 = fixed(tub.post_left, motor_posts[0].seat, same_way: true)
+  joint post_2 = fixed(tub.post_left, motor_posts[1].seat_far, same_way: true)
+  joint post_3 = fixed(tub.post_right, motor_posts[2].seat, same_way: true)
+  joint post_4 = fixed(tub.post_right, motor_posts[3].seat_far, same_way: true)
+  joint motor_screw_1 = fixed(tub.motor_screw_left[0], motor_screws[0].seat, same_way: true)
+  joint motor_screw_2 = fixed(tub.motor_screw_left[1], motor_screws[1].seat, same_way: true)
+  joint motor_screw_3 = fixed(tub.motor_screw_right_1, motor_screws[2].seat, same_way: true)
+  joint motor_screw_4 = fixed(tub.motor_screw_right_2, motor_screws[3].seat, same_way: true)
+  joint bank_band_1 = fixed(bank.band_front, bank_bands[0].seat, same_way: true)
+  joint bank_band_2 = fixed(bank.band_rear, bank_bands[1].seat, same_way: true)
+  joint bank_screws_in = fixed(deck.bank_screw, bank_screws.seat, same_way: true)
+  joint sunk_screw_in = fixed(deck.sunk_at, sunk_screw.seat, same_way: true)
+  joint deck_screws_in = fixed(deck.deck_screw, deck_screws.seat, same_way: true)
+  joint skid_screw_1 = fixed(rear_skid.head_1, skid_screws[0].seat, same_way: true)
+  joint skid_screw_2 = fixed(rear_skid.head_2, skid_screws[1].seat, same_way: true)
+  joint skid_screw_3 = fixed(nose_pad.head_1, skid_screws[2].seat, same_way: true)
+  joint skid_screw_4 = fixed(nose_pad.head_2, skid_screws[3].seat, same_way: true)
+  joint lid_screw_1 = fixed(tub.lid_screw_left[0], lid_screws[0].seat, same_way: true, offset_a: place(origin: [0, 0, -1.2 mm], z: [0, 0, 1]))
+  joint lid_screw_2 = fixed(tub.lid_screw_left[1], lid_screws[1].seat, same_way: true, offset_a: place(origin: [0, 0, -1.2 mm], z: [0, 0, 1]))
+  joint lid_screw_3 = fixed(tub.lid_screw_right[0], lid_screws[2].seat, same_way: true, offset_a: place(origin: [0, 0, -1.2 mm], z: [0, 0, 1]))
+  joint lid_screw_4 = fixed(tub.lid_screw_right[1], lid_screws[3].seat, same_way: true, offset_a: place(origin: [0, 0, -1.2 mm], z: [0, 0, 1]))
+  joint ring_screws_in = fixed(lid.ring_screw, ring_screws.seat, same_way: true, offset_a: place(origin: [0, 0, -3 mm], z: [0, 0, -1]))
+  joint clip_screw_1 = fixed(clips[0].seat, clip_screws[0].seat, same_way: true, offset_a: place(origin: [0, 0, 2.4 mm], z: [0, 0, 1]))
+  joint clip_screw_2 = fixed(clips[1].seat, clip_screws[1].seat, same_way: true, offset_a: place(origin: [0, 0, 2.4 mm], z: [0, 0, 1]))
+  joint latch_screw_in = fixed(lid.latch_pin, latch_screw.seat, same_way: true, offset_a: place(origin: [0, 0, 5.8 mm], z: [0, 0, 1]))
+  joint pivot_screw_in = fixed(neck.tilt, pivot_screw.seat, same_way: true, offset_a: place(origin: [0, 0, 24.3 mm], z: [0, 0, 1]))
+  joint pi_screws_in = fixed(deck.pi_screw, pi_screws.seat, same_way: true, offset_a: place(origin: [0, 0, 1.4 mm], z: [0, 0, 1]))
+  joint gyro_screws_in = fixed(tub.gyro_screw, gyro_screws.seat, same_way: true, offset_a: place(origin: [0, 0, 1.2 mm], z: [0, 0, 1]))
+  fit thread_1 = threaded(motor_screws, motor_posts, pitch: 0.5 mm)
+  fit thread_12 = threaded(sunk_screw, tub, pitch: 0.5 mm)
+  fit thread_11 = threaded(bank_screws, tub, pitch: 0.5 mm)
+  fit thread_2 = threaded(deck_screws, tub, pitch: 0.5 mm)
+  fit thread_3 = threaded(skid_screws, tub, pitch: 0.5 mm)
+  fit thread_4 = threaded(lid_screws, lid, pitch: 0.5 mm)
+  fit thread_5 = threaded(ring_screws, ring, pitch: 0.5 mm)
+  fit thread_6 = threaded(clip_screws, lid, pitch: 0.5 mm)
+  fit thread_7 = threaded(latch_screw, lid, pitch: 0.5 mm)
+  fit thread_8 = threaded(pivot_screw, neck, pitch: 0.5 mm)
+  fit thread_9 = threaded(pi_screws, deck, pitch: 0.5 mm)
+  fit thread_10 = threaded(gyro_screws, tub, pitch: 0.5 mm)
+
+  pose looking_up = [tilt: 60 deg]
+  pose looking_down = [tilt: -30 deg]
+  pose looking_left = [pan: 80 deg]
+}

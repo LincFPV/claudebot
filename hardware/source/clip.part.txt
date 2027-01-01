@@ -1,0 +1,14 @@
+partdown 3
+part "Screen clip" {
+  material "PLA"
+  color "#e08a3c"
+  made by print(walls: 4, infill: 60)
+  or made by print(walls: 4, infill: 60), material "PETG"
+  param reach = 10 mm in 7..12 mm "Clip length"
+  // Presses one end of the e-paper board onto the lid. An M3 screw holds it.
+  sketch plan on xy { outline = slot(from: [0, 0], to: [reach - 4 mm, 0], width: 9 mm) }
+  bar = extrude(plan, 2.4 mm)
+  screw = hole(bar.top, at: [0, 0], d: 3.4 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(bar.bottom, at: [0, 0])
+}

@@ -1,0 +1,39 @@
+partdown 3
+part "Webcam" {
+  color "#3b3e43"
+  mass 85 g
+  bought
+  designation "Logitech Brio 100 webcam"
+  // Drawn from the user's photo and Logitech's outer sizes: 72.9 x 31.9 x 66.6 with its clip, 75 g without its cable.
+  // rough: the body's own depth, the clip's panels, and every size inside the outline were judged by eye.
+  param width = 72.9 mm in 71..75 mm "Width"
+  param height = 30.9 mm in 30..32 mm "Body height"
+  param depth = 22 mm in 18..27 mm "Body depth without the clip"
+  param clip_reach = 66.6 mm in 30..70 mm "Depth with the clip"
+  param lens_x = -17 mm in -22..-12 mm "Lens off centre"
+  let front_y = -16 mm
+  let mid_z = height / 2
+
+  // Pill-shaped body with fully round ends and a rounded back.
+  sketch front_plan on xz(-front_y) { outline = slot(from: [mid_z - width / 2, mid_z], to: [width / 2 - mid_z, mid_z], width: height) }
+  body = extrude(front_plan, depth, down: true)
+  back_round = fillet(edges(body.back, body.sides), 6 mm)
+  front_round = fillet(edges(body.front, body.sides), 1.2 mm)
+  // Dark inset window with the lens in it.
+  sketch window_plan on body.front { window = slot(from: [lens_x - 1.5 mm, mid_z], to: [0.5 mm, mid_z], width: 15.5 mm) }
+  window = cut(window_plan, depth: 0.6 mm)
+  sketch lens_plan on xz(-front_y - 0.8 mm) { lens = circle(d: 11 mm, center: [lens_x, mid_z]) }
+  lens = extrude(lens_plan, 1.4 mm)
+  // The sliding privacy shutter: a band that hooks over the top and bottom, with a round badge.
+  // why: the user says it slides across to cover the lens, so nothing may touch the front 9 mm of the body.
+  sketch band_plan on yz(17 mm) { band = rect(7.2 mm, height + 1 mm, center: [front_y + 2.6 mm, mid_z], corner: 1 mm) }
+  band = extrude(band_plan, 9.4 mm, both: true)
+  sketch badge_plan on xz(-front_y) { badge = circle(d: 14.8 mm, center: [17 mm, mid_z]) }
+  badge = extrude(badge_plan, 1.4 mm)
+  // The folding clip, as it stands in the photo: one panel back from the top, one forward along the floor.
+  sketch clip_plan on yz { clip = stroke([[front_y + depth - 2 mm, 23 mm], [front_y + clip_reach - 1.6 mm, 2.8 mm], [front_y + clip_reach - 1.6 mm, 1.2 mm], [front_y + depth - 4 mm, 1.2 mm]], width: 2.4 mm) }
+  clip = extrude(clip_plan, 50 mm, both: true)
+  color window + band + badge + clip "#1f2124"
+  color lens "#6f8fb0"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

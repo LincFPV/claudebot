@@ -1,0 +1,13 @@
+partdown 3
+part "Rubber band tyre" {
+  material "Rubber" (density: 1100 kg/m3)
+  color "#c9a227"
+  bought
+  designation "Rubber band, about {wide:mm} mm wide, stretched round the wheel"
+  param size = 72 mm in 68..80 mm "Size across"
+  param band = 1 mm in 0.6..3 mm "Thickness"
+  param wide = 3 mm in 3..7 mm "Width"
+  sketch plan on xy { outline = circle(d: size) - circle(d: size - 2 * band) }
+  ring = extrude(plan, wide, both: true)
+  frame middle = place(origin: [0, 0, 5.15 mm], z: [0, 0, 1])
+}

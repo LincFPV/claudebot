@@ -1,0 +1,14 @@
+partdown 3
+part "Power bank band" {
+  use bank = part("bank.part")
+  material "Rubber" (density: 1100 kg/m3)
+  color "#c9a227"
+  bought
+  designation "Rubber band, about 6 mm wide, stretched round the power bank"
+  param band = 0.75 mm in 0.5..1.2 mm "Thickness when stretched"
+  sketch plan on xz {
+    outline = rect(bank.width + 2 * band, bank.thick + 2 * band, center: [0, bank.thick / 2], corner: 3 mm + band) - rect(bank.width, bank.thick, center: [0, bank.thick / 2], corner: 3 mm)
+  }
+  ring = extrude(plan, 6 mm, both: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

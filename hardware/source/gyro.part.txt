@@ -1,0 +1,18 @@
+partdown 3
+part "Gyro" {
+  color "#2b6fd1"
+  mass 2 g
+  bought
+  designation "GY-521 gyro board (MPU-6050)"
+  param width = 20.3 mm in 19..21.5 mm "Width"
+  param depth = 15.6 mm in 15..16.5 mm "Depth"
+  // rough: hole spacing varies a little between makers.
+  sketch plan on xy { outline = rect(width, depth, corner: 0.6 mm) - repeat(circle(d: 3 mm), at: [[-7.6 mm, -5 mm], [7.6 mm, -5 mm]]) }
+  board = extrude(plan, 1.2 mm)
+  sketch chip_plan on board.top { chip = rect(4 mm, 4 mm) }
+  chip = extrude(chip_plan, 1 mm)
+  sketch pin_plan on board.top { pins = rect(20 mm, 2.5 mm, center: [0, 6.2 mm]) }
+  pins = extrude(pin_plan, 8.5 mm)
+  color chip + pins "#33363b"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

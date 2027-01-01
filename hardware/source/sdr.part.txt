@@ -1,0 +1,20 @@
+partdown 3
+part "Radio stick" {
+  color "#3a3d42"
+  mass 35 g
+  bought
+  designation "Nooelec NESDR SMArt v5"
+  // rough: about 69 x 27 x 13 from memory. Measure yours.
+  param length = 69 mm in 60..75 mm "Length"
+  param width = 27 mm in 24..28 mm "Width"
+  param thick = 13 mm in 9..13.2 mm "Thickness"
+  sketch plan on xy { outline = rect(width, length, center: [0, length / 2], corner: 1.5 mm) }
+  body = extrude(plan, thick, down: true)
+  sketch usb_plan on body.front { usb = rect(12 mm, 4.5 mm, center: [0, -thick / 2]) }
+  usb = extrude(usb_plan, 12 mm)
+  sketch sma_plan on body.back { sma = circle(d: 6.3 mm, center: [0, -thick / 2]) }
+  sma = extrude(sma_plan, 9 mm)
+  color usb "#b9bec4"
+  color sma "#c9a24a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

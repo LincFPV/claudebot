@@ -40,6 +40,48 @@ class Robot:
         return self._call("/drive", {"left": left, "right": right, "seconds": seconds,
                                      "degrees": degrees, "wait": wait})
 
+    def forward(self, cm, speed=100, wait=True):
+        """Go straight for a distance. Negative goes backward."""
+        return self._call("/travel", {"forward_cm": cm, "speed": speed, "wait": wait})
+
+    def turn(self, degrees, speed=100, wait=True):
+        """Turn on the spot. Positive is right, negative is left."""
+        return self._call("/travel", {"turn_degrees": degrees, "speed": speed, "wait": wait})
+
+    def aim(self, pan=None, tilt=None):
+        """Point the camera without moving the wheels. Right and up are positive."""
+        return self._call("/aim", {"pan": pan, "tilt": tilt})
+
+    def screen(self, face, text=""):
+        """Show a face and a few words. Faces: happy, thinking, curious, surprised, sad, sleepy."""
+        return self._call("/screen", {"face": face, "text": text})
+
+    def radio_scan(self, start_mhz, stop_mhz, seconds=10):
+        """Strongest signals in a range, plus a chart as base64 JPEG."""
+        return self._call("/radio/scan", {"start_mhz": start_mhz, "stop_mhz": stop_mhz,
+                                          "seconds": seconds}, timeout=120)
+
+    def radio_sensors(self, seconds=45, mhz=433.92):
+        """Weather stations and similar gadgets heard nearby."""
+        return self._call("/radio/sensors", {"seconds": seconds, "mhz": mhz},
+                          timeout=180)["sensors"]
+
+    def radio_planes(self, seconds=20):
+        """Aircraft heard nearby."""
+        return self._call("/radio/planes", {"seconds": seconds}, timeout=120)["planes"]
+
+    def mesh_messages(self):
+        """Recent Meshtastic messages, oldest first."""
+        return self._call("/mesh")["messages"]
+
+    def mesh_send(self, text):
+        """Send a Meshtastic message to the robot's owner."""
+        return self._call("/mesh/send", {"text": text})
+
+    def mesh_order(self):
+        """Take the owner's next Meshtastic request, or None. Used by the web service."""
+        return self._call("/mesh/order", {})["text"]
+
     def motors(self, speeds, seconds=None, degrees=None, wait=True):
         """Run motors by port, for example motors({"A": 40, "C": -20}, seconds=1)."""
         return self._call("/motors", {"speeds": speeds, "seconds": seconds,
@@ -59,7 +101,8 @@ class Robot:
 
     def position(self, port):
         """Degrees a motor has turned."""
-        return self.status()["motors"][port.upper()]["position_degrees"]
+        motors = {k.lower(): v for k, v in self.status()["motors"].items()}
+        return motors[port.lower()]["position_degrees"]
 
     def photo(self, path=None):
         """Take a photo. Returns JPEG bytes, and saves them if you give a path."""

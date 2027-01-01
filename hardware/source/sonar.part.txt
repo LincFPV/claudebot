@@ -1,0 +1,21 @@
+partdown 3
+part "Distance sensor" {
+  color "#2b6fd1"
+  mass 9 g
+  bought
+  designation "HC-SR04 ultrasonic sensor, 4 pins"
+  param width = 45 mm in 44..46 mm "Width"
+  param height = 20 mm in 19..21 mm "Height"
+  sketch plan on xy { outline = rect(width, height) }
+  board = extrude(plan, 1.6 mm, down: true)
+  sketch eye_plan on xy { eyes = repeat(circle(d: 16 mm), at: [[-13 mm, 0], [13 mm, 0]]) }
+  eyes = extrude(eye_plan, 12 mm)
+  sketch mesh_plan on eyes.end.near([-13 mm, 0, 12 mm]) { left_mesh = circle(d: 12.5 mm, center: [-13 mm, 0]) }
+  left_mesh = cut(mesh_plan, depth: 0.6 mm)
+  right_mesh = mirror(left_mesh, across: yz)
+  // The pins turn up past the board's top edge, so the plug goes on from above.
+  sketch pin_plan on xy(-1.5 mm) { pins = rect(10.2 mm, 10 mm, center: [0, 12 mm]) }
+  pins = extrude(pin_plan, 2.6 mm, down: true)
+  color eyes "#c6cace"
+  frame face = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

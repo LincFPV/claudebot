@@ -1,0 +1,16 @@
+partdown 3
+part "Sensor keeper" {
+  material "PLA"
+  color "#e08a3c"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "PETG"
+  param thick = 2.2 mm in 1.8..2.5 mm "Keeper thickness"
+  // Slides down behind the distance sensor and holds its two ends.
+  sketch plan on xz(-thick / 2) { sides = rect(52.4 mm, 27.4 mm, center: [0, 13.8 mm]) - rect(18 mm, 60 mm, center: [0, 13.8 mm]) }
+  sides = extrude(plan, thick, down: false)
+  // why: the bridge that joins the ends stands back, so it slides down past the sensor's pins and plug.
+  sketch bridge_plan on xy(0.1 mm) { bridge = polygon([[-12.4 mm, thick / 2 - 0.4 mm], [12.4 mm, thick / 2 - 0.4 mm], [12.4 mm, 4.8 mm], [-12.4 mm, 4.8 mm]]) - rect(18 mm, 4 mm, center: [0, 0]) }
+  bridge = extrude(bridge_plan, 15 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(sides.end, at: [0, 0])
+}

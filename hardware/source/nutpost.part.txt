@@ -1,0 +1,19 @@
+partdown 3
+part "Motor screw post" {
+  material "PLA"
+  color "#e08a3c"
+  made by print(walls: 5, infill: 60)
+  or made by print(walls: 5, infill: 60), material "PETG"
+
+  param thick = 6 mm in 5..8 mm "Post thickness"
+  param tall = 28.6 mm in 27..29 mm "Post height"
+  // Stands on the floor behind the motor's ear, so its hole lines up by itself.
+  // why: it takes the place of a nut, which would be hard to hold in the narrow gap.
+  sketch plan on xy { outline = rect(thick, 6.2 mm, center: [-thick / 2, 17.5 mm], corner: 0.8 mm) }
+  post = extrude(plan, tall)
+  screw = hole(post.right, at: [17.5 mm, 15 mm], d: 2.7 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame seat_far = place(origin: [0, 35 mm, 0], z: [0, 0, 1])
+  // why: printed lying down, so it can't topple, and the screw hole points straight up and comes out round.
+  frame print_bed = place(post.right, at: [17.5 mm, 14.3 mm])
+}

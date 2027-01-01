@@ -1,0 +1,20 @@
+partdown 3
+part "Power bank" {
+  color "#3a3d42"
+  mass 220 g
+  bought
+  designation "Anker 533 power bank (A1256)"
+  // The user measured theirs: 52 x 98 x 26 mm.
+  param length = 98 mm in 90..100 mm "Length"
+  param width = 52 mm in 48..53 mm "Width"
+  param thick = 26 mm in 24..26.4 mm "Thickness"
+  sketch plan on xy { outline = rect(width, length, center: [0, length / 2], corner: 6 mm) }
+  body = extrude(plan, thick)
+  soft = fillet(edges(body.top, body.sides) + edges(body.bottom, body.sides), 3 mm)
+  // rough: port places are a guess, on the end that faces the hatch.
+  sketch port_plan on body.back { ports = repeat(slot(from: [-3.2 mm, 0], to: [3.2 mm, 0], width: 3.2 mm), at: [[-12 mm, thick / 2], [2 mm, thick / 2]]) + rect(13 mm, 5.8 mm, center: [15.5 mm, thick / 2]) }
+  ports = cut(port_plan, depth: 6 mm)
+  frame band_front = place(origin: [0, 12.5 mm, 0], z: [0, 0, 1])
+  frame band_rear = place(origin: [0, 90.75 mm, 0], z: [0, 0, 1])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

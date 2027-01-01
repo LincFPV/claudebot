@@ -28,16 +28,11 @@ SSH_PASSWORD=
 # Example: Four wheels, two on each side. The camera is 10 cm off the floor.
 ROBOT_DESCRIPTION=
 
-# What each motor does: left, right, other or none
-MOTOR_A=left
-MOTOR_B=right
-MOTOR_C=left
-MOTOR_D=right
-# Motors that turn the wrong way. Usually every motor on one side.
-REVERSE_MOTORS=A,C
+# Which body: steppers (v2) or lego (v1, with the Build HAT)
+BODY=steppers
 
 # Top speed, 10 to 100
-MAX_SPEED=60
+MAX_SPEED=90
 
 # Turn photos if the camera is mounted sideways or upside down: 0, 90, 180 or 270
 CAMERA_ROTATE=0
@@ -47,3 +42,32 @@ ULTRASONIC=off
 ULTRASONIC_TRIG_PIN=23
 ULTRASONIC_ECHO_PIN=24
 STOP_DISTANCE_CM=20
+
+# ---------- Stepper body (v2) ----------
+
+# Wheel size across, and the gap between the middles of the two tyres, in millimetres
+WHEEL_MM=72
+WHEEL_GAP_MM=118
+# Wheels that turn the wrong way: left, right, both as left,right, or blank
+REVERSE_WHEELS=right
+GYRO=on
+SERVOS=on
+# E-paper screen (Waveshare 2.13 inch V4). SCREEN_FLIP=on turns the picture upside down
+SCREEN=on
+SCREEN_FLIP=off
+
+# Radios: a USB software radio, and a Meshtastic board plugged into USB
+RADIO=on
+MESH=on
+# Your own Meshtastic node ID, such as !a1b2c3d4. Only this node can text the robot commands.
+MESH_OWNER=
+
+# ---------- LEGO body (v1) ----------
+
+# What each motor does: left, right, other or none
+MOTOR_A=left
+MOTOR_B=right
+MOTOR_C=left
+MOTOR_D=right
+# Motors that turn the wrong way. Usually every motor on one side.
+REVERSE_MOTORS=A,C

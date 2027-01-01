@@ -1,0 +1,167 @@
+partdown 3
+part "Tub" {
+  // Left and right are the robot's own. It faces -Y, so its left is +X.
+  material "PLA"
+  color "#2f6f78"
+  made by print(walls: 4, infill: 20)
+  or made by print(walls: 4, infill: 20), material "PETG"
+
+  param body_w = 128 mm in 124..150 mm "Body width"
+  param body_l = 176 mm in 170..210 mm "Body length"
+  param split_z = 52 mm in 52..60 mm "Height of the join"
+  param ground = 10 mm in 10..14 mm "Gap under the body"
+  param wall = 3 mm in 2.4..4 mm "Wall thickness"
+  param wheel_d = 72 mm in 68..80 mm "Wheel size across"
+  param axle_y = -14 mm in -24..0 mm "Axle position"
+  param bank_w = 53.6 mm in 52.6..54 mm "Power bank bay width"
+  let axle_z = wheel_d / 2
+  let floor_z = ground + 3 mm
+  let mount_x = 52.5 mm
+  let motor_x = mount_x - wall
+  let well_r = wheel_d / 2 + 3 mm
+  let motor_z = axle_z - 8 mm
+  let deck_z = 42.5 mm
+  let back_y = body_l / 2
+  let bank_front = -63.5 mm
+
+  // The outside of the lower half.
+  sketch outline_plan on xy(ground) { outline = rect(body_w, body_l, corner: 18 mm) }
+  block = extrude(outline_plan, split_z - ground)
+  // Softens the bottom and keeps the first layer from spreading.
+  foot_edge = chamfer(edges(block.bottom), 1.8 mm)
+
+  // The hollow, pinched in at the wheels so the walls there can carry the motors.
+  sketch hollow_plan on block.top {
+    room = rect(body_w - 2 * wall, body_l - 2 * wall, corner: 15 mm)
+    right_well = rect(40 mm, 2 * well_r + 8 mm, center: [motor_x + 20 mm, axle_y])
+    left_well = rect(40 mm, 2 * well_r + 8 mm, center: [-motor_x - 20 mm, axle_y])
+    outline = round(room - right_well - left_well, 3 mm)
+  }
+  hollow = cut(hollow_plan, depth: split_z - floor_z)
+
+  // Wheel arches.
+  sketch arch_plan on yz(body_w / 2 + 1 mm) {
+    outline = circle(r: well_r, center: [axle_y, axle_z]) + rect(2 * well_r, axle_z, center: [axle_y, axle_z / 2])
+  }
+  arch = cut(arch_plan, depth: body_w / 2 + 1 mm - mount_x)
+  // why: the shaft's slot is open at the top because the power bank's bay leaves no room to push a motor in sideways.
+  sketch motor_plan on yz(mount_x) {
+    shaft = circle(d: 9.8 mm, center: [axle_y, axle_z]) + rect(9.8 mm, split_z + 1 mm - axle_z, center: [axle_y, (split_z + 1 mm + axle_z) / 2])
+  }
+  motor_holes = cut(motor_plan, depth: wall + 0.5 mm)
+  // The motor's screws go in from the wheel side.
+  motor_screws = hole(arch.floor, at: [[axle_y - 17.5 mm, motor_z], [axle_y + 17.5 mm, motor_z]], d: 3.4 mm, depth: wall + 0.5 mm)
+  // Room and air for the block where each motor's wires come out.
+  sketch vent_plan on xy(floor_z) { vent = rect(18 mm, 17 mm, center: [40 mm, axle_y], corner: 2 mm) }
+  motor_vent = cut(vent_plan, depth: 4 mm)
+  left_side = mirror(arch + motor_holes + motor_screws + motor_vent, across: yz)
+
+  // Side walls and front stop that hold the power bank.
+  // why: the front stop is thicker, since a fall onto the nose drives the power bank into it.
+  sketch bay_plan on xy(floor_z) {
+    outline = rect(bank_w + 4 mm, 102.6 mm, center: [0, bank_front + 46.2 mm]) - rect(bank_w, 110 mm, center: [0, bank_front + 55 mm])
+  }
+  bay = extrude(bay_plan, 28.5 mm)
+  // Two pillars and a sloped foot that back up the front stop.
+  // why: the pillars stand clear of the distance sensor, which has to move back as it goes in.
+  sketch pillar_plan on xy(floor_z) { pillars = repeat(rect(5.6 mm, 4.5 mm, center: [0, bank_front - 6.4 mm]), at: [[-26 mm, 0], [26 mm, 0]]) + repeat(rect(15 mm, 3.3 mm, center: [0, bank_front - 5.6 mm]), at: [[-21 mm, 0], [21 mm, 0]]) }
+  pillars = extrude(pillar_plan, 28.5 mm)
+  sketch slope_plan on yz { slope = polygon([[bank_front - 1 mm, floor_z - 0.5 mm], [bank_front + 3.3 mm, floor_z - 0.5 mm], [bank_front + 3.3 mm, floor_z], [bank_front, floor_z + 4.2 mm], [bank_front - 1 mm, floor_z + 4.2 mm]]) }
+  slope = extrude(slope_plan, bank_w + 1 mm, both: true)
+  // Runners that lift the power bank close to the deck.
+  // why: with a rubber band round it at each end, it fills the space between these, the walls and the deck, so it can't build up speed in a fall.
+  sketch runner_plan on xy(floor_z) { runners = repeat(rect(3 mm, 129.6 mm, center: [0, 4.9 mm]), at: [[-21 mm, 0], [21 mm, 0]]) }
+  runners = extrude(runner_plan, 1.9 mm)
+
+  // Posts for the deck. The rear two also take the skid's screws from below.
+  sketch post_plan on xy(floor_z) {
+    outline = repeat(circle(d: 10 mm), at: [[-45 mm, -50 mm], [45 mm, -50 mm], [-45 mm, 22 mm], [45 mm, 22 mm], [-32.5 mm, 81.5 mm], [32.5 mm, 81.5 mm]])
+  }
+  posts = extrude(post_plan, deck_z - floor_z)
+  // Four more posts close beside the power bank, in line with its rubber bands.
+  // why: if the robot lands upside down, the power bank pushes up on the deck here.
+  let bank_posts_at = [[-32 mm, -51 mm], [32 mm, -51 mm], [-32 mm, 27.25 mm], [32 mm, 27.25 mm]]
+  sketch bank_post_plan on xy(floor_z) { bank_posts = repeat(circle(d: 9 mm), at: bank_posts_at) }
+  bank_posts = extrude(bank_post_plan, deck_z - floor_z)
+  sketch bank_pilot_plan on xy(deck_z) { bank_pilots = repeat(circle(d: 2.7 mm), at: bank_posts_at) }
+  bank_pilots = cut(bank_pilot_plan, depth: 12 mm)
+  // Shorter posts for the nose pad's screws.
+  sketch nose_plan on xy(floor_z) { nose_posts = repeat(circle(d: 7.6 mm), at: [[-32.5 mm, -75 mm], [32.5 mm, -75 mm]]) }
+  nose_posts = extrude(nose_plan, 12 mm)
+  deck_screws = hole(posts.end.near([-45 mm, -50 mm, deck_z]) , at: [-45 mm, -50 mm], d: 2.7 mm, depth: 12 mm)
+  deck_screws_b = hole(posts.end.near([45 mm, -50 mm, deck_z]) , at: [45 mm, -50 mm], d: 2.7 mm, depth: 12 mm)
+  deck_screws_c = hole(posts.end.near([-32.5 mm, 82 mm, deck_z]) , at: [-32.5 mm, 81.6 mm], d: 2.7 mm, depth: 12 mm)
+  deck_screws_d = hole(posts.end.near([32.5 mm, 82 mm, deck_z]) , at: [32.5 mm, 81.6 mm], d: 2.7 mm, depth: 12 mm)
+  skid_screws = hole(block.bottom, at: [[-32.5 mm, -81.5 mm], [32.5 mm, -81.5 mm], [-32.5 mm, 75 mm], [32.5 mm, 75 mm]], d: 2.7 mm, depth: 11 mm)
+
+  // Opening that the power bank slides out of.
+  // why: it runs up to the lid, since a printer can't bridge a gap this wide in midair.
+  sketch hatch_plan on block.back { opening = rect(55 mm, split_z + 1 mm - floor_z, center: [0, (floor_z + split_z + 1 mm) / 2]) }
+  hatch = cut(hatch_plan, depth: wall + 0.5 mm)
+  // The door's tooth drops into this slot.
+  sketch tooth_plan on xy(floor_z) { slot_shape = rect(53.8 mm, 7.4 mm, center: [0, 78.1 mm]) }
+  tooth_slot = cut(tooth_plan, depth: 1.8 mm)
+  // Slopes the slot's rear edge to match the tooth.
+  sketch tooth_edge_plan on yz(26.9 mm) { edge = polygon([[81.7 mm, floor_z + 0.1 mm], [81.7 mm, floor_z - 0.8 mm], [82.6 mm, floor_z + 0.1 mm]]) }
+  tooth_edge = cut(tooth_edge_plan, depth: 53.8 mm)
+
+  // Two eyes for the distance sensor.
+  sketch eye_plan on block.front { eyes = repeat(circle(d: 16.8 mm), at: [[-13 mm, 23.2 mm], [13 mm, 23.2 mm]]) }
+  eyes = cut(eye_plan, depth: wall + 0.5 mm)
+  // Rails either side of the sensor, with a slot behind it for its keeper.
+  sketch rail_plan on xy(floor_z) {
+    outer = rect(6.2 mm, 15.5 mm, center: [26.4 mm, -78.25 mm]) + rect(2.6 mm, 8.7 mm, center: [22.4 mm, -81.65 mm])
+    slot_shape = rect(3.4 mm, 2.6 mm, center: [24.9 mm, -74.4 mm])
+    half = outer - slot_shape
+    rails = half + mirror(half, across: y)
+  }
+  rails = extrude(rail_plan, 28 mm)
+
+  // Low corners that place each motor driver board, and slots for its zip tie.
+  sketch driver_plan on xy(floor_z) {
+    frame_shape = rect(34.8 mm, 37.8 mm, center: [44.4 mm, 54 mm]) - rect(32.4 mm, 35.4 mm, center: [44.4 mm, 54 mm]) - rect(50 mm, 22 mm, center: [44.4 mm, 54 mm]) - rect(20 mm, 50 mm, center: [44.4 mm, 54 mm])
+    corners = frame_shape + mirror(frame_shape, across: y)
+  }
+  driver_corners = extrude(driver_plan, 6 mm)
+  sketch driver_pad_plan on xy(floor_z) {
+    pads = repeat(rect(5 mm, 5 mm), at: mirrored([[31 mm, 39 mm], [57.8 mm, 39 mm], [31 mm, 69 mm], [57.8 mm, 69 mm]], across: y))
+  }
+  driver_pads = extrude(driver_pad_plan, 3 mm)
+  sketch tie_plan on xy(floor_z) {
+    ties = repeat(rect(6 mm, 2.4 mm, corner: 0.6 mm), at: mirrored([[44.4 mm, 33.6 mm], [44.4 mm, 75 mm]], across: y))
+  }
+  tie_slots = cut(tie_plan)
+
+  // Posts for the gyro.
+  sketch gyro_plan on xy(floor_z) {
+    outline = circle(d: 5.6 mm, center: [39.4 mm, -75 mm]) + circle(d: 5.6 mm, center: [54.6 mm, -75 mm]) + rect(18 mm, 3 mm, center: [47 mm, -64 mm])
+  }
+  gyro_posts = extrude(gyro_plan, 4 mm)
+  gyro_screws = hole(gyro_posts.end.near([39.4 mm, -75 mm, floor_z + 4 mm]), at: [[39.4 mm, -75 mm], [54.6 mm, -75 mm]], d: 1.7 mm, depth: 5.5 mm)
+
+  // Screws through the sides hold the lid.
+  lid_screws_r = hole(block.right, at: [[-64 mm, 47 mm], [46 mm, 47 mm]], d: 3.4 mm, depth: 4 mm, counterbore_d: 6.6 mm, counterbore_depth: 1.2 mm)
+  lid_screws_l = hole(block.left, at: [[64 mm, 47 mm], [-46 mm, 47 mm]], d: 3.4 mm, depth: 4 mm, counterbore_d: 6.6 mm, counterbore_depth: 1.2 mm)
+
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(block.bottom, at: [0, 0])
+  frame motor_left = place(origin: [motor_x, axle_y, axle_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame motor_right = place(origin: [-motor_x, axle_y, axle_z], z: [-1, 0, 0], x: [0, -1, 0])
+  frame wheel_left = place(origin: [body_w / 2, axle_y, axle_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame wheel_right = place(origin: [-body_w / 2, axle_y, axle_z], z: [-1, 0, 0], x: [0, -1, 0])
+  frame bank = place(origin: [0, bank_front, floor_z + 2.7 mm], z: [0, 0, 1])
+  frame sonar = place(origin: [0, -77.3 mm, 23.2 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame driver_left = place(origin: [44.4 mm, 54 mm, floor_z + 3 mm], z: [0, 0, 1])
+  frame driver_right = place(origin: [-44.4 mm, 54 mm, floor_z + 3 mm], z: [0, 0, 1])
+  frame gyro = place(origin: [47 mm, -70 mm, floor_z + 4 mm], z: [0, 0, 1])
+  frame skid_back = place(origin: [0, 81.5 mm, ground], z: [0, 0, 1])
+  frame skid_front = place(origin: [0, -75 mm, ground], z: [0, 0, 1])
+  frame motor_screw_left = axis(motor_screws, at: arch.floor)
+  frame motor_screw_right_1 = place(origin: [-mount_x, axle_y - 17.5 mm, motor_z], z: [-1, 0, 0])
+  frame motor_screw_right_2 = place(origin: [-mount_x, axle_y + 17.5 mm, motor_z], z: [-1, 0, 0])
+  frame post_left = place(origin: [motor_x - 0.8 mm, axle_y, floor_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame post_right = place(origin: [-motor_x + 0.8 mm, axle_y, floor_z], z: [0, 0, 1], x: [-1, 0, 0])
+  frame gyro_screw = axis(gyro_screws, at: gyro_posts.end.near([39.4 mm, -75 mm, floor_z + 4 mm]))
+  frame lid_screw_left = axis(lid_screws_r, at: block.right)
+  frame lid_screw_right = axis(lid_screws_l, at: block.left)
+}

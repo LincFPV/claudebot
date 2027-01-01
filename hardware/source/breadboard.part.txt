@@ -1,0 +1,14 @@
+partdown 3
+part "Mini breadboard" {
+  color "#f4f4f0"
+  mass 13 g
+  bought
+  designation "Mini breadboard, 170 points"
+  param width = 35 mm in 34..35.4 mm "Width"
+  param length = 47 mm in 45..47.4 mm "Length"
+  sketch plan on xy { outline = rect(width, length, corner: 1 mm) }
+  body = extrude(plan, 8.5 mm)
+  sketch groove_plan on body.top { groove = rect(3 mm, length) }
+  groove = cut(groove_plan, depth: 1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

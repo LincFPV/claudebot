@@ -1,0 +1,13 @@
+partdown 3
+part "Screw" {
+  material "1018 steel"
+  color "#a9afb5"
+  bought
+  designation "M3 × {length:mm} pan-head screw"
+  param length = 10 mm in 5..16 mm "Length"
+  sketch head_plan on xy { head = circle(d: 5.5 mm) }
+  head = extrude(head_plan, 2 mm)
+  sketch shank_plan on xy { shank = circle(d: 3 mm) }
+  shank = extrude(shank_plan, length, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,65 @@
+partdown 3
+part "Deck" {
+  material "PLA"
+  color "#efe6d2"
+  made by print(walls: 5, infill: 60)
+  or made by laser, material "Plywood" (density: 650 kg/m3)
+
+  param thick = 5 mm in 4..5.5 mm "Deck thickness"
+  param pi_x = -12 mm in -14..-8 mm "Raspberry Pi position"
+  param pi_rise = 4 mm in 3..5 mm "Height of the Pi's posts"
+  let pi_y = -5.5 mm
+
+  // The plate, shaped to pass the wheel wells and the lid's tabs.
+  sketch plan on xy {
+    middle = rect(97 mm, 88.5 mm, center: [0, -11.25 mm], corner: 3 mm)
+    rear = rect(119 mm, 54.6 mm, center: [0, 57.3 mm], corner: [3 mm, 3 mm, 15 mm, 15 mm])
+    tabs = repeat(rect(12 mm, 17 mm), at: [[-60 mm, 46 mm], [60 mm, 46 mm]])
+    // Clears the rear door as it lifts out.
+    door_gap = rect(57 mm, 7 mm, center: [0, 84 mm])
+    // Ways up for the power bank's cables and the motor boards' wires.
+    cables = rect(38 mm, 17 mm, center: [-4 mm, 65.5 mm], corner: 3 mm)
+    left_wires = rect(9 mm, 38 mm, center: [-47 mm, 54 mm], corner: 3 mm)
+    right_wires = rect(8 mm, 18 mm, center: [60 mm, 66 mm])
+    side_wires = rect(6 mm, 16 mm, center: [-43 mm, 0], corner: 2 mm)
+    ties = repeat(rect(2.4 mm, 6 mm, corner: 0.6 mm), at: [[20 mm, -3 mm], [46 mm, -3 mm], [16 mm, 46 mm]])
+    outline = middle + rear - tabs - cables - left_wires - right_wires - side_wires - ties - door_gap
+  }
+  plate = extrude(plan, thick)
+
+  // Posts for the Raspberry Pi.
+  sketch pi_plan on plate.top {
+    pi_posts = repeat(circle(d: 6.4 mm), at: [[pi_x - 24.5 mm, -44.5 mm], [pi_x + 24.5 mm, -44.5 mm], [pi_x - 24.5 mm, 13.5 mm], [pi_x + 24.5 mm, 13.5 mm]])
+  }
+  pi_posts = extrude(pi_plan, pi_rise)
+  // Corners that place the LoRa radio and its Pico. A zip tie holds them.
+  // rough: 51 x 21 for the Pico and its radio board, with 0.6 to spare.
+  sketch pico_plan on plate.top {
+    pico_ring = rect(24.4 mm, 54.8 mm, center: [33 mm, -3 mm]) - rect(21.8 mm, 52.2 mm, center: [33 mm, -3 mm]) - rect(40 mm, 42 mm, center: [33 mm, -3 mm]) - rect(13 mm, 70 mm, center: [33 mm, -3 mm])
+  }
+  pico_corners = extrude(pico_plan, 6 mm)
+  // Corners that place the small breadboard.
+  // rough: 47 x 35, the usual size of a 170-point board.
+  sketch bread_plan on plate.top {
+    bread_ring = rect(38.2 mm, 50.2 mm, center: [35.5 mm, 55.2 mm]) - rect(35.8 mm, 47.8 mm, center: [35.5 mm, 55.2 mm]) - rect(60 mm, 38 mm, center: [35.5 mm, 55.2 mm]) - rect(26 mm, 70 mm, center: [35.5 mm, 55.2 mm])
+  }
+  bread_corners = extrude(bread_plan, 4 mm)
+
+  // why: the pilot holes stop short of the power bank below.
+  // Pilot holes for M2 screws, and clearance holes for the deck's own M3 screws.
+  pi_screws = hole(pi_posts.end.near([pi_x - 24.5 mm, -44.5 mm, thick + pi_rise]), at: [[pi_x - 24.5 mm, -44.5 mm], [pi_x + 24.5 mm, -44.5 mm], [pi_x - 24.5 mm, 13.5 mm], [pi_x + 24.5 mm, 13.5 mm]], d: 1.7 mm, depth: 6.5 mm)
+  deck_screws = hole(plate.top, at: [[-45 mm, -50 mm], [45 mm, -50 mm], [-32.5 mm, 81.6 mm], [32.5 mm, 81.6 mm]], d: 3.4 mm)
+  // Four screws beside the power bank. One is sunk in, so that its head can't touch the Pi above.
+  bank_screws = hole(plate.top, at: [[-32 mm, -51 mm], [32 mm, -51 mm], [32 mm, 27.25 mm]], d: 3.4 mm)
+  sunk_screw = hole(plate.top, at: [-32 mm, 27.25 mm], d: 3.4 mm, counterbore_d: 6.4 mm, counterbore_depth: 2.1 mm)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame pi = place(origin: [pi_x, pi_y, thick + pi_rise], z: [0, 0, 1])
+  frame pico = place(origin: [33 mm, -3 mm, thick], z: [0, 0, 1])
+  frame bread = place(origin: [35.5 mm, 55.2 mm, thick], z: [0, 0, 1])
+  frame deck_screw = axis(deck_screws, at: plate.top)
+  frame bank_screw = axis(bank_screws, at: plate.top)
+  frame sunk_at = place(origin: [-32 mm, 27.25 mm, thick - 2.1 mm], z: [0, 0, 1])
+  frame pi_screw = axis(pi_screws, at: pi_posts.end.near([pi_x - 24.5 mm, -44.5 mm, thick + pi_rise]))
+}

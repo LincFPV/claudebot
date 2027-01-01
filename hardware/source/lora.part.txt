@@ -1,0 +1,22 @@
+partdown 3
+part "LoRa radio with Pico" {
+  color "#2e7d4f"
+  mass 25 g
+  bought
+  designation "Raspberry Pi Pico on a Waveshare Pico-LoRa-SX1262"
+  // rough: 21 x 51 boards, about 14 high when stacked.
+  param stack = 13.5 mm in 11..18 mm "Stack height"
+  sketch plan on xy(2 mm) { outline = rect(21 mm, 51 mm, corner: 1 mm) }
+  lower = extrude(plan, 1.6 mm)
+  sketch header_plan on lower.top { headers = repeat(rect(2.5 mm, 50 mm), at: [[-8.9 mm, 0], [8.9 mm, 0]]) }
+  headers = extrude(header_plan, stack - 3.6 mm - 1 mm)
+  sketch upper_plan on headers.end.near([-8.9 mm, 0, stack - 1 mm]) { outline = rect(21 mm, 51 mm, corner: 1 mm) }
+  upper = extrude(upper_plan, 1 mm)
+  sketch usb_plan on upper.end { usb = rect(8 mm, 6 mm, center: [0, 23.7 mm]) }
+  usb = extrude(usb_plan, 2.8 mm)
+  sketch foot_plan on lower.bottom { feet = repeat(rect(2.5 mm, 50 mm), at: [[-8.9 mm, 0], [8.9 mm, 0]]) }
+  feet = extrude(foot_plan, 2 mm)
+  color headers + feet "#33363b"
+  color usb "#b9bec4"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

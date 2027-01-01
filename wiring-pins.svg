@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 700" font-family="Segoe UI, Arial, sans-serif" role="img"><title>Raspberry Pi pin map for v2</title><desc>The 40 pins in two columns, odd pins on the left and even pins on the right, with a label beside every pin that gets a wire.</desc><rect width="680" height="700" fill="#ffffff"/>
+<text x="340" y="28" text-anchor="middle" font-size="16" font-weight="600" fill="#222">Raspberry Pi 4 pins, SD card end at the top</text>
+<rect x="300" y="48" width="80" height="608" rx="6" fill="#2C2C2C"/>
+<circle cx="322" cy="67" r="11" fill="#1D9E75"/><text x="322" y="71" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">1</text>
+<line x1="300" y1="67" x2="272" y2="67" stroke="#1D9E75" stroke-width="3"/><text x="264" y="72" text-anchor="end" font-size="14" fill="#222">Gyro VCC (3.3 V)</text>
+<circle cx="358" cy="67" r="11" fill="#EF9F27"/><text x="358" y="71" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">2</text>
+<line x1="380" y1="67" x2="408" y2="67" stroke="#EF9F27" stroke-width="3"/><text x="416" y="72" text-anchor="start" font-size="14" fill="#222">Ultrasonic VCC (5 V)</text>
+<circle cx="322" cy="97" r="11" fill="#1D9E75"/><text x="322" y="101" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">3</text>
+<line x1="300" y1="97" x2="272" y2="97" stroke="#1D9E75" stroke-width="3"/><text x="264" y="102" text-anchor="end" font-size="14" fill="#222">Gyro SDA</text>
+<circle cx="358" cy="97" r="11" fill="#6b6b6b"/><text x="358" y="101" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">4</text>
+<circle cx="322" cy="127" r="11" fill="#1D9E75"/><text x="322" y="131" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">5</text>
+<line x1="300" y1="127" x2="272" y2="127" stroke="#1D9E75" stroke-width="3"/><text x="264" y="132" text-anchor="end" font-size="14" fill="#222">Gyro SCL</text>
+<circle cx="358" cy="127" r="11" fill="#6b6b6b"/><text x="358" y="131" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">6</text>
+<circle cx="322" cy="157" r="11" fill="#0F8B8D"/><text x="322" y="161" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">7</text>
+<line x1="300" y1="157" x2="272" y2="157" stroke="#0F8B8D" stroke-width="3"/><text x="264" y="162" text-anchor="end" font-size="14" fill="#222">Screen BUSY</text>
+<circle cx="358" cy="157" r="11" fill="#6b6b6b"/><text x="358" y="161" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">8</text>
+<circle cx="322" cy="187" r="11" fill="#1D9E75"/><text x="322" y="191" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">9</text>
+<line x1="300" y1="187" x2="272" y2="187" stroke="#1D9E75" stroke-width="3"/><text x="264" y="192" text-anchor="end" font-size="14" fill="#222">Gyro GND</text>
+<circle cx="358" cy="187" r="11" fill="#6b6b6b"/><text x="358" y="191" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">10</text>
+<circle cx="322" cy="217" r="11" fill="#D4537E"/><text x="322" y="221" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">11</text>
+<line x1="300" y1="217" x2="272" y2="217" stroke="#D4537E" stroke-width="3"/><text x="264" y="222" text-anchor="end" font-size="14" fill="#222">Turn servo, orange</text>
+<circle cx="358" cy="217" r="11" fill="#0F8B8D"/><text x="358" y="221" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">12</text>
+<line x1="380" y1="217" x2="408" y2="217" stroke="#0F8B8D" stroke-width="3"/><text x="416" y="222" text-anchor="start" font-size="14" fill="#222">Screen PWR, if it has one</text>
+<circle cx="322" cy="247" r="11" fill="#D4537E"/><text x="322" y="251" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">13</text>
+<line x1="300" y1="247" x2="272" y2="247" stroke="#D4537E" stroke-width="3"/><text x="264" y="252" text-anchor="end" font-size="14" fill="#222">Tilt servo, orange</text>
+<circle cx="358" cy="247" r="11" fill="#6b6b6b"/><text x="358" y="251" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">14</text>
+<circle cx="322" cy="277" r="11" fill="#0F8B8D"/><text x="322" y="281" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">15</text>
+<line x1="300" y1="277" x2="272" y2="277" stroke="#0F8B8D" stroke-width="3"/><text x="264" y="282" text-anchor="end" font-size="14" fill="#222">Screen RST</text>
+<circle cx="358" cy="277" r="11" fill="#EF9F27"/><text x="358" y="281" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">16</text>
+<line x1="380" y1="277" x2="408" y2="277" stroke="#EF9F27" stroke-width="3"/><text x="416" y="282" text-anchor="start" font-size="14" fill="#222">Ultrasonic Trig</text>
+<circle cx="322" cy="307" r="11" fill="#0F8B8D"/><text x="322" y="311" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">17</text>
+<line x1="300" y1="307" x2="272" y2="307" stroke="#0F8B8D" stroke-width="3"/><text x="264" y="312" text-anchor="end" font-size="14" fill="#222">Screen VCC (3.3 V)</text>
+<circle cx="358" cy="307" r="11" fill="#EF9F27"/><text x="358" y="311" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">18</text>
+<line x1="380" y1="307" x2="408" y2="307" stroke="#EF9F27" stroke-width="3"/><text x="416" y="312" text-anchor="start" font-size="14" fill="#222">Ultrasonic Echo, via resistors</text>
+<circle cx="322" cy="337" r="11" fill="#0F8B8D"/><text x="322" y="341" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">19</text>
+<line x1="300" y1="337" x2="272" y2="337" stroke="#0F8B8D" stroke-width="3"/><text x="264" y="342" text-anchor="end" font-size="14" fill="#222">Screen DIN</text>
+<circle cx="358" cy="337" r="11" fill="#EF9F27"/><text x="358" y="341" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">20</text>
+<line x1="380" y1="337" x2="408" y2="337" stroke="#EF9F27" stroke-width="3"/><text x="416" y="342" text-anchor="start" font-size="14" fill="#222">Ultrasonic GND</text>
+<circle cx="322" cy="367" r="11" fill="#6b6b6b"/><text x="322" y="371" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">21</text>
+<circle cx="358" cy="367" r="11" fill="#0F8B8D"/><text x="358" y="371" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">22</text>
+<line x1="380" y1="367" x2="408" y2="367" stroke="#0F8B8D" stroke-width="3"/><text x="416" y="372" text-anchor="start" font-size="14" fill="#222">Screen DC</text>
+<circle cx="322" cy="397" r="11" fill="#0F8B8D"/><text x="322" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">23</text>
+<line x1="300" y1="397" x2="272" y2="397" stroke="#0F8B8D" stroke-width="3"/><text x="264" y="402" text-anchor="end" font-size="14" fill="#222">Screen CLK</text>
+<circle cx="358" cy="397" r="11" fill="#0F8B8D"/><text x="358" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">24</text>
+<line x1="380" y1="397" x2="408" y2="397" stroke="#0F8B8D" stroke-width="3"/><text x="416" y="402" text-anchor="start" font-size="14" fill="#222">Screen CS</text>
+<circle cx="322" cy="427" r="11" fill="#0F8B8D"/><text x="322" y="431" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">25</text>
+<line x1="300" y1="427" x2="272" y2="427" stroke="#0F8B8D" stroke-width="3"/><text x="264" y="432" text-anchor="end" font-size="14" fill="#222">Screen GND</text>
+<circle cx="358" cy="427" r="11" fill="#6b6b6b"/><text x="358" y="431" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">26</text>
+<circle cx="322" cy="457" r="11" fill="#6b6b6b"/><text x="322" y="461" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">27</text>
+<circle cx="358" cy="457" r="11" fill="#6b6b6b"/><text x="358" y="461" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">28</text>
+<circle cx="322" cy="487" r="11" fill="#378ADD"/><text x="322" y="491" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">29</text>
+<line x1="300" y1="487" x2="272" y2="487" stroke="#378ADD" stroke-width="3"/><text x="264" y="492" text-anchor="end" font-size="14" fill="#222">Left motor IN1</text>
+<circle cx="358" cy="487" r="11" fill="#6b6b6b"/><text x="358" y="491" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">30</text>
+<circle cx="322" cy="517" r="11" fill="#378ADD"/><text x="322" y="521" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">31</text>
+<line x1="300" y1="517" x2="272" y2="517" stroke="#378ADD" stroke-width="3"/><text x="264" y="522" text-anchor="end" font-size="14" fill="#222">Left motor IN2</text>
+<circle cx="358" cy="517" r="11" fill="#7F77DD"/><text x="358" y="521" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">32</text>
+<line x1="380" y1="517" x2="408" y2="517" stroke="#7F77DD" stroke-width="3"/><text x="416" y="522" text-anchor="start" font-size="14" fill="#222">Right motor IN1</text>
+<circle cx="322" cy="547" r="11" fill="#378ADD"/><text x="322" y="551" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">33</text>
+<line x1="300" y1="547" x2="272" y2="547" stroke="#378ADD" stroke-width="3"/><text x="264" y="552" text-anchor="end" font-size="14" fill="#222">Left motor IN3</text>
+<circle cx="358" cy="547" r="11" fill="#6b6b6b"/><text x="358" y="551" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">34</text>
+<circle cx="322" cy="577" r="11" fill="#378ADD"/><text x="322" y="581" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">35</text>
+<line x1="300" y1="577" x2="272" y2="577" stroke="#378ADD" stroke-width="3"/><text x="264" y="582" text-anchor="end" font-size="14" fill="#222">Left motor IN4</text>
+<circle cx="358" cy="577" r="11" fill="#7F77DD"/><text x="358" y="581" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">36</text>
+<line x1="380" y1="577" x2="408" y2="577" stroke="#7F77DD" stroke-width="3"/><text x="416" y="582" text-anchor="start" font-size="14" fill="#222">Right motor IN2</text>
+<circle cx="322" cy="607" r="11" fill="#6b6b6b"/><text x="322" y="611" text-anchor="middle" font-size="11" font-weight="600" fill="#ddd">37</text>
+<circle cx="358" cy="607" r="11" fill="#7F77DD"/><text x="358" y="611" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">38</text>
+<line x1="380" y1="607" x2="408" y2="607" stroke="#7F77DD" stroke-width="3"/><text x="416" y="612" text-anchor="start" font-size="14" fill="#222">Right motor IN3</text>
+<circle cx="322" cy="637" r="11" fill="#E24B4A"/><text x="322" y="641" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">39</text>
+<line x1="300" y1="637" x2="272" y2="637" stroke="#E24B4A" stroke-width="3"/><text x="264" y="642" text-anchor="end" font-size="14" fill="#222">Ground, to a − row</text>
+<circle cx="358" cy="637" r="11" fill="#7F77DD"/><text x="358" y="641" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">40</text>
+<line x1="380" y1="637" x2="408" y2="637" stroke="#7F77DD" stroke-width="3"/><text x="416" y="642" text-anchor="start" font-size="14" fill="#222">Right motor IN4</text>
+</svg>
