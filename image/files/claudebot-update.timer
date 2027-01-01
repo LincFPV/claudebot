@@ -1,0 +1,9 @@
+[Unit]
+Description=ClaudeBot: look for updates soon after starting, then every half hour
+
+[Timer]
+OnBootSec=4min
+OnUnitInactiveSec=30min
+
+[Install]
+WantedBy=timers.target

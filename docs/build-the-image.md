@@ -10,7 +10,7 @@ docker run --rm --privileged -v claudebot-build:/w -v "${PWD}:/src:ro" -v "${PWD
 
 The result lands in `dist/`, as `claudebot-v2-pi4.img.xz` with a checksum beside it. Flash it with Raspberry Pi Imager and carry on with [Set up v2](v2/setup.md).
 
-If you only changed the robot's code, swap `make` for `update`. It's much quicker.
+If you only changed the robot's code, swap `make` for `update`. It's much quicker. Robots that are already running don't need a new image for that: [send them an update](updates.md#send-out-an-update) instead.
 
 It starts from Raspberry Pi OS **Bookworm**, because Raspberry Pi says that the Build HAT isn't supported on the newer Trixie yet.
 

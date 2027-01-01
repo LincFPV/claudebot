@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-from . import config
+from . import __version__, config
 from .client import Robot, RobotError
 from .web import hash_password
 
@@ -179,7 +179,8 @@ def report():
                                    timeout=10, check=False).stdout.strip()
         if status and status["ready"] and addresses:
             break
-    lines = [f"ClaudeBot status, written {time.strftime('%Y-%m-%d %H:%M:%S')}", ""]
+    lines = [f"ClaudeBot status, written {time.strftime('%Y-%m-%d %H:%M:%S')}",
+             f"Software version: {__version__}", ""]
     if addresses:
         lines += ["Network: connected", "Open http://claudebot.local or, if that fails:"]
         lines += [f"  http://{a}" for a in addresses.split() if ":" not in a]

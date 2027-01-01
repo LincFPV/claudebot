@@ -28,6 +28,9 @@ SSH_PASSWORD=
 # Example: Four wheels, two on each side. The camera is 10 cm off the floor.
 ROBOT_DESCRIPTION=
 
+# New robot software installs itself from GitHub when nobody is using the robot: on or off
+AUTO_UPDATE=on
+
 # Which body: steppers (v2) or lego (v1, with the Build HAT)
 BODY=steppers
 

@@ -166,6 +166,16 @@ label{display:grid;gap:5px;font-size:.92rem}
             <label>Model (blank for default) <input name="CLAUDE_MODEL"></label>
           </div>
         </fieldset>
+        <fieldset id="updates" hidden><legend>Updates</legend>
+          <p id="updateState" role="status"></p>
+          <p id="updateNotes" class="soft" style="white-space:pre-wrap" hidden></p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <button type="button" class="go" data-update="install" hidden></button>
+            <button type="button" data-update="check">Check now</button>
+            <button type="button" data-update="back" hidden></button>
+          </div>
+          <label class="check"><input name="AUTO_UPDATE" type="checkbox"> Install updates by itself when nobody is using the robot</label>
+        </fieldset>
         <button class="go">Save settings</button>
       </form>
     </section>
@@ -210,7 +220,7 @@ async function hello() {
   $('gateText').textContent = creating ? 'Choose a password for this robot. Anyone on your Wi-Fi who knows it can drive.' : 'Enter the robot’s password.';
   $('gateButton').textContent = creating ? 'Set password' : 'Sign in';
   $('password').autocomplete = creating ? 'new-password' : 'current-password';
-  if (h.signed_in && !running) { running = true; listen(); health(); }
+  if (h.signed_in && !running) { running = true; listen(); health(); loadUpdate(); }
 }
 $('gate').onsubmit = async e => {
   e.preventDefault(); $('gateError').textContent = '';
@@ -302,6 +312,23 @@ document.querySelectorAll('[data-aim]').forEach(b => b.onclick = act(async () =>
   refresh();
 }));
 
+// ---- updates ----
+let version;
+const newer = (a, b) => { const [x, y] = [a, b].map(v => v.split('.').map(Number)); const i = x.findIndex((n, k) => n !== y[k]); return i >= 0 && x[i] > y[i]; };
+async function loadUpdate() {
+  let u;
+  try { u = await api('update'); } catch { return; }      // it's restarting
+  if (version && version !== u.version) return location.reload();
+  version = u.version;
+  $('updates').hidden = !u.supported;
+  $('updateState').textContent = `Running version ${u.version}. ${u.message || ''}`;
+  const offer = {install: u.latest && newer(u.latest, u.version) && 'Install ' + u.latest, check: 'Check now', back: u.previous && 'Go back to ' + u.previous};
+  for (const b of document.querySelectorAll('[data-update]')) { const words = offer[b.dataset.update]; b.hidden = !words; if (words) b.textContent = words; b.disabled = !!u.state; }
+  $('updateNotes').hidden = !offer.install || !u.notes; $('updateNotes').textContent = 'What’s new in ' + u.latest + ':\n' + u.notes;
+}
+document.querySelectorAll('[data-update]').forEach(b => b.onclick = act(async () => { await api('update', {do: b.dataset.update}); document.querySelectorAll('[data-update]').forEach(x => x.disabled = true); }));
+setInterval(() => { if (running && !$('settings').hidden) loadUpdate(); }, 3000);
+
 // ---- settings ----
 const form = $('settingsForm');
 for (const p of 'ABCD') {
@@ -340,7 +367,7 @@ function tab(name) {
   for (const b of document.querySelectorAll('[data-tab]')) { const on = b.dataset.tab === name; b.setAttribute('aria-selected', on); $(b.dataset.tab).hidden = !on; }
   $('new').hidden = !canClear || name !== 'chat';
   if (name === 'drive') refresh();
-  if (name === 'settings') act(loadSettings)();
+  if (name === 'settings') { act(loadSettings)(); loadUpdate(); }
   if (name === 'chat') scroll();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));

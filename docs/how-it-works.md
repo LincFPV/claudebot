@@ -84,6 +84,7 @@ None of this senses a table edge, a stair or a pet. Someone still has to watch.
 | [`agent.py`](../robot/agent.py), [`prompt.md`](../robot/prompt.md), [`prompt_steppers.md`](../robot/prompt_steppers.md) | Runs Claude Code and tells it what it is |
 | [`web.py`](../robot/web.py), [`static/index.html`](../robot/static/index.html) | The phone page, with no frameworks |
 | [`setup_boot.py`](../robot/setup_boot.py) | Applies `claudebot.txt` at start-up, then wipes the secrets from it |
+| [`update.py`](../robot/update.py), [`recover.py`](../image/files/recover.py) | [Updates over Wi-Fi](updates.md), and going back if one fails |
 | [`config.py`](../robot/config.py) | Checks settings, including pins that would clash |
 
 The exact code inside the v1 release image is at the [`v1.0.0` tag](https://github.com/LincFPV/claudebot/tree/v1.0.0).

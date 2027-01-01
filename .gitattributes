@@ -19,3 +19,6 @@ Dockerfile text eol=lf
 *.json text eol=lf
 *.webp binary
 *.woff2 binary
+*.timer text eol=lf
+*.path text eol=lf
+VERSION text eol=lf

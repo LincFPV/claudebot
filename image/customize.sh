@@ -22,14 +22,17 @@ apt-get install -y -q --no-install-recommends \
 # ClaudeBot itself
 install -d /opt/claudebot
 cp -r "$SRC/robot" /opt/claudebot/
+install -m 0644 "$SRC/image/files/recover.py" /opt/claudebot/recover.py
 python3 -m venv --system-site-packages /opt/claudebot/venv
 /opt/claudebot/venv/bin/pip install --no-cache-dir -q buildhat==0.9.0 meshtastic==2.7.11
 /opt/claudebot/venv/bin/python -m compileall -q /opt/claudebot/robot
 useradd --system --home-dir /var/lib/claudebot-programs --shell /usr/sbin/nologin robot
 useradd --system --home-dir /var/lib/claudebot --shell /usr/sbin/nologin claudebot
 install -d -o claudebot -g claudebot -m 0755 /etc/claudebot
-install -m 0644 "$SRC"/image/files/*.service /etc/systemd/system/
-systemctl enable claudebot-setup claudebot-hardware claudebot-web claudebot-report
+install -m 0644 "$SRC"/image/files/*.service "$SRC"/image/files/*.timer "$SRC"/image/files/*.path /etc/systemd/system/
+install -d -m 0755 /var/lib/claudebot-update
+systemctl enable claudebot-recover claudebot-setup claudebot-hardware claudebot-web claudebot-report \
+  claudebot-update.timer claudebot-update.path
 
 # Settings file on the drive that Windows and Mac can open
 sed 's/$/\r/' "$SRC/image/files/claudebot.txt" > /boot/firmware/claudebot.txt

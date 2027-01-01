@@ -46,6 +46,7 @@ DEFAULTS = {
     "ULTRASONIC_TRIG_PIN": 23,
     "ULTRASONIC_ECHO_PIN": 24,
     "STOP_DISTANCE_CM": 20,
+    "AUTO_UPDATE": "on",
 }
 
 RANGES = {
@@ -122,7 +123,8 @@ def validate(raw):
     if cfg["MESH_OWNER"] and not re.fullmatch(r"![0-9a-f]{8}", cfg["MESH_OWNER"]):
         problems.append("MESH_OWNER must be a node ID such as !a1b2c3d4")
         cfg["MESH_OWNER"] = ""
-    for key in ("ULTRASONIC", "GYRO", "SERVOS", "SCREEN", "SCREEN_FLIP", "RADIO", "MESH"):
+    for key in ("ULTRASONIC", "GYRO", "SERVOS", "SCREEN", "SCREEN_FLIP", "RADIO", "MESH",
+                "AUTO_UPDATE"):
         cfg[key] = "on" if cfg[key].lower() in ("on", "yes", "true", "1") else "off"
     if cfg["ULTRASONIC"] == "on":
         pins = (cfg["ULTRASONIC_TRIG_PIN"], cfg["ULTRASONIC_ECHO_PIN"])

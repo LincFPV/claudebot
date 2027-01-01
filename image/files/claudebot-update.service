@@ -1,0 +1,17 @@
+[Unit]
+Description=ClaudeBot: check for new robot software and install it
+After=network.target claudebot-recover.service
+
+[Service]
+Type=oneshot
+Environment=PYTHONPATH=/opt/claudebot
+StateDirectory=claudebot-update
+ExecStart=/opt/claudebot/venv/bin/python -m robot.update
+# Goes back to the old version if the new one didn't work, or if this was cut short
+ExecStopPost=/usr/bin/python3 /opt/claudebot/recover.py --restart
+TimeoutStartSec=15min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/claudebot -/var/lib/claudebot
+ProtectHome=yes
+PrivateTmp=yes

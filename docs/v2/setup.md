@@ -55,4 +55,8 @@ Type what you want. Some good first messages:
 
 The robot can take orders over Meshtastic. [How to set that up](../../WIRING.md#texting-it).
 
+## Updates
+
+New robot software installs itself over Wi-Fi when nobody is using the robot. [How that works, and how to turn it off](../updates.md).
+
 Something not working? See [Troubleshooting](../troubleshooting.md).

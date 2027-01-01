@@ -1,0 +1,8 @@
+[Unit]
+Description=ClaudeBot: start an update when someone presses a button on the page
+
+[Path]
+PathExists=/var/lib/claudebot/update-request
+
+[Install]
+WantedBy=multi-user.target

@@ -50,9 +50,12 @@ update_image() {
   mkdir -p /m && mount "$R" /m
   rm -rf /m/opt/claudebot/robot && cp -r /src/robot /m/opt/claudebot/robot
   find /m/opt/claudebot/robot -name __pycache__ -prune -exec rm -rf {} +
-  cp /src/image/files/*.service /m/etc/systemd/system/
-  chmod 0644 /m/etc/systemd/system/claudebot-*.service
+  rm -rf /m/opt/claudebot/other /m/opt/claudebot/staging /m/opt/claudebot/trial.json
+  install -m 0644 /src/image/files/recover.py /m/opt/claudebot/recover.py
+  install -m 0644 /src/image/files/*.service /src/image/files/*.timer /src/image/files/*.path /m/etc/systemd/system/
+  install -d -m 0755 /m/var/lib/claudebot-update
   mount --bind /dev /m/dev; mount -t proc proc /m/proc
+  chroot /m systemctl enable claudebot-recover claudebot-update.timer claudebot-update.path
   chroot /m /opt/claudebot/venv/bin/python -m compileall -q /opt/claudebot/robot
   B=$(loop robot.img "$1" "$2"); LOOPS="$R $B"
   mkdir -p /b && mount "$B" /b

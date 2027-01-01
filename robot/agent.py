@@ -52,6 +52,7 @@ class Agent:
         self._said = ""
         self._drew = False
         self.busy = False
+        self.finished = time.monotonic()
         self.session = None
 
     # ---- events --------------------------------------------------------------------------
@@ -253,6 +254,7 @@ class Agent:
                 self._reply_by_mesh("Stopped" if self._stopping else problem or self._said)
             with self._cond:
                 self.busy = False
+                self.finished = time.monotonic()
             if self._stopping:
                 self._emit("note", text="Stopped")
             elif problem:

@@ -16,3 +16,26 @@ jobs:
         run: docker build -t claudebot-test tests
       - name: Run the tests on simulated hardware
         run: docker run --rm -v "$PWD:/app:ro" claudebot-test sh tests/run.sh
+
+  # Robots look for updates in the newest release, so raising robot/VERSION is what sends one out.
+  update:
+    needs: tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish an update if the version number is new
+        run: |
+          version=$(cat robot/VERSION)
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "$version is already out"
+            exit 0
+          fi
+          python3 image/make_update.py out
+          python3 -c "import json; print(json.load(open('out/update.json'))['notes'])" > notes.md
+          gh release create "v$version" out/* --target "$GITHUB_SHA" --title "ClaudeBot $version" --notes-file notes.md --latest

@@ -1,0 +1,12 @@
+[Unit]
+Description=ClaudeBot: go back if the power went out during an update
+ConditionPathExists=/opt/claudebot/trial.json
+After=local-fs.target
+Before=claudebot-setup.service claudebot-hardware.service claudebot-web.service claudebot-update.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/claudebot/recover.py
+
+[Install]
+WantedBy=multi-user.target

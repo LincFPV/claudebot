@@ -97,6 +97,10 @@ Wire it with the power off. Then tick **Sensor is connected** in Settings. If th
 
 An image with this same robot code drives the real LEGO robot. The copy in the release differs in one way: Claude Code was taken out and the first-start download added. That copy has been started in an emulator, not on a real Pi.
 
+## Updates
+
+This image is from before the robot could [update itself](updates.md). It keeps working as it is. To get updates, [build a new image](build-the-image.md), flash it once, and set `BODY=lego` in `claudebot.txt`.
+
 ## If something's wrong
 
 See [Troubleshooting](troubleshooting.md).

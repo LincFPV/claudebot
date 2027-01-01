@@ -11,6 +11,7 @@ Leave the robot on for five minutes, then put its card in your computer and read
 | It won't drive forward | The distance sensor may not be answering. Check its wires, or untick it in **Settings** |
 | Photos are black | The webcam's privacy cover is shut |
 | v2 keeps reporting a problem with a part you haven't fitted | Untick that part in **Settings** |
+| An update didn't install | **Settings** says why. The robot stays on the version that worked |
 | LEGO motors don't turn | The Build HAT needs its 8 V supply. USB-C power isn't enough |
 
 ## Look deeper
@@ -19,6 +20,7 @@ Put a password after `SSH_PASSWORD=` in `claudebot.txt`, restart, and connect wi
 
 ```bash
 journalctl -u claudebot-hardware -u claudebot-web -f     # live logs
+journalctl -u claudebot-update -u claudebot-recover      # updates
 journalctl -u claudebot-claude                           # the first-start download (v1 release image)
 sudo apt update && sudo apt upgrade claude-code          # newer Claude Code
 ```

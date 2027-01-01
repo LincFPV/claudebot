@@ -16,7 +16,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import config
+from . import __version__, config
 from .camera import Camera, CameraError
 from .hardware import HardwareError, MotorBank
 from .mesh import Mesh, MeshError
@@ -295,6 +295,9 @@ class Handler(BaseHTTPRequestHandler):
         def go():
             if self.path == "/status":
                 self._send(200, self.service.status())
+            elif self.path == "/version":       # lets an update check that it worked
+                self._send(200, {"version": __version__, "pid": os.getpid(),
+                                 "ready": self.service.bank.error is None})
             elif self.path == "/photo":
                 self._send(200, self.service.camera.photo(), "image/jpeg")
             elif self.path == "/mesh":

@@ -12,7 +12,7 @@ Claude Code runs on a Raspberry Pi inside the robot. It takes a photo whenever i
 
 **[Visit the website: claudebot.polarisnet.xyz](https://claudebot.polarisnet.xyz)**
 
-[Build v2](docs/v2/README.md) · [Build v1](docs/v1-lego.md) · [How it works](docs/how-it-works.md) · [Long range over LoRa](docs/long-range-lora.md)
+[Build v2](docs/v2/README.md) · [Build v1](docs/v1-lego.md) · [How it works](docs/how-it-works.md) · [Updates](docs/updates.md) · [Long range over LoRa](docs/long-range-lora.md)
 
 </div>
 

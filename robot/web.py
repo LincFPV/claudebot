@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from . import agent as agent_module
-from . import config
+from . import __version__, config
 from .agent import Agent
 from .client import Robot, RobotError
 
@@ -22,6 +22,8 @@ log = logging.getLogger("claudebot.web")
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("CLAUDEBOT_WEB_PORT", "80"))
 PASSWORD_FILE = os.environ.get("CLAUDEBOT_PASSWORD_FILE", "/etc/claudebot/web-password")
+UPDATE_STATUS = os.environ.get("CLAUDEBOT_UPDATE_STATUS", "/var/lib/claudebot-update/status.json")
+UPDATE_REQUEST = os.environ.get("CLAUDEBOT_UPDATE_REQUEST", "/var/lib/claudebot/update-request")
 WEEK = 7 * 24 * 3600
 
 
@@ -29,6 +31,29 @@ def hash_password(password, salt=None):
     salt = salt or secrets.token_hex(16)
     digest = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1)
     return f"{salt}:{digest.hex()}"
+
+
+def update_status():
+    """What update.py last reported, plus the version that's running."""
+    try:
+        with open(UPDATE_STATUS, encoding="utf-8") as f:
+            status = json.load(f)
+    except (OSError, ValueError):
+        status = {}
+    return {"version": __version__, "supported": os.path.isdir(os.path.dirname(UPDATE_STATUS)),
+            **{k: status.get(k) for k in ("state", "message", "latest", "notes", "previous")}}
+
+
+def ask_for_update(order):
+    """Leave a note for update.py, which runs separately as root. Returns a problem or None."""
+    if order not in ("check", "install", "back"):
+        return "That isn't something the updater can do"
+    if update_status()["state"]:
+        return "An update is already under way"
+    with open(UPDATE_REQUEST + ".tmp", "w", encoding="ascii") as f:
+        f.write(order)
+    os.replace(UPDATE_REQUEST + ".tmp", UPDATE_REQUEST)
+    return None
 
 
 class Auth:
@@ -90,6 +115,7 @@ class Handler(BaseHTTPRequestHandler):
     auth = None
     agent = None
     robot = None
+    last_used = time.monotonic()
 
     def log_message(self, fmt, *args):
         log.debug(fmt, *args)
@@ -124,6 +150,11 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/hello":
                 return self._send(200, {"password_set": self.auth.is_set,
                                         "signed_in": self.auth.valid(self.headers.get("Cookie"))})
+            if url.path == "/api/local" and self.client_address[0] == "127.0.0.1":
+                used = max(Handler.last_used, self.agent.finished)
+                return self._send(200, {
+                    "version": __version__, "pid": os.getpid(),
+                    "idle_seconds": 0 if self.agent.busy else int(time.monotonic() - used)})
             if not self.auth.valid(self.headers.get("Cookie")):
                 return self._send(401, {"error": "Sign in first"})
             if url.path == "/api/events":
@@ -140,6 +171,8 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/settings":
                 return self._send(200, {"settings": config.load(),
                                         "token_set": bool(agent_module.read_token())})
+            if url.path == "/api/update":
+                return self._send(200, update_status())
             return self._send(404, {"error": "Not found"})
         except RobotError as exc:
             self._send(409, {"error": str(exc)})
@@ -179,6 +212,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(400, {"error": f"Bad request: {exc}"})
 
     def _action(self, body):
+        if self.path == "/api/update":
+            if self.agent.busy and body.get("do") != "check":
+                return self._answer("Claude is still working. Press Stop first")
+            return self._answer(ask_for_update(body.get("do")))
+        Handler.last_used = time.monotonic()
         if self.path == "/api/stop":
             self.agent.stop()
             return self._answer(None)

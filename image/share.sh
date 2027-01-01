@@ -23,9 +23,6 @@ chroot /m dpkg --purge claude-code
 install -m 0755 /src/image/files/install-claude.sh /m/opt/claudebot/install-claude.sh
 install -m 0644 /src/image/files/claudebot-claude.service /m/etc/systemd/system/claudebot-claude.service
 ln -sf /etc/systemd/system/claudebot-claude.service /m/etc/systemd/system/multi-user.target.wants/claudebot-claude.service
-sed -i 's/"The Claude Code program is missing from this robot"/("Claude Code is still downloading. That happens once, on the "\n                       "first start, and takes a few minutes. Try again shortly")/' /m/opt/claudebot/robot/agent.py
-chroot /m /opt/claudebot/venv/bin/python -m compileall -q /opt/claudebot/robot
-grep -c 'still downloading' /m/opt/claudebot/robot/agent.py
 sed -i '/^claude-code/d' /m/opt/claudebot/versions.txt
 rm -rf /m/var/lib/apt/lists/* /m/var/cache/apt/*.bin /m/var/log/dpkg.log /m/var/log/apt
 umount /m/proc /m/dev
