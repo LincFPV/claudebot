@@ -29,7 +29,10 @@ Claude Code runs on a Raspberry Pi inside the robot. It takes a photo whenever i
 
 Both bodies run the same software. One line in a settings file says which body it's in.
 
-<p align="center"><img src="docs/images/v2/hero.jpg" width="860" alt="Render of ClaudeBot v2: a teal and cream two-wheeled robot with an orange neck holding a webcam, and a smiling e-paper screen on the front"></p>
+<p align="center">
+<img src="docs/images/v2/exploded.jpg" width="290" alt="Exploded render of v2, with the camera at the top and the wheels and power bank at the bottom">
+<img src="docs/images/v2/inside.jpg" width="520" alt="Render of v2 with the lid off, showing the Raspberry Pi and radio on the deck">
+</p>
 
 ## What it does
 
