@@ -3,7 +3,8 @@
 It keeps its picture with no power, but each change takes about two seconds and flashes, and
 changing it constantly wears it out. So only the newest message is drawn, with a pause between.
 
-The start-up commands follow Waveshare's own V4 driver (epd2in13_V4.py, MIT-style licence).
+The start-up commands follow Waveshare's own V4 driver (epd2in13_V4.py). Its
+notice is in THIRD_PARTY.md.
 """
 
 import logging

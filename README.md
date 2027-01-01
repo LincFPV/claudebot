@@ -91,6 +91,12 @@ You need your own paid Claude plan or Anthropic API key. Your token stays on you
 - The control page uses plain HTTP. Only use it on Wi-Fi you trust, and don't open it to the internet.
 - v2's body, wiring and motors haven't been tested on a real robot yet. Have someone qualified check the design before you use it.
 
+## Licence
+
+[MIT](LICENSE). Use it, change it or sell it, as long as you keep the notice. It covers the code, docs, renders and the v2 design, and the code in the v1.0.0 release too.
+
+The SD card image also holds other people's software, [under its own licences](docs/build-the-image.md#whats-inside). One file here [follows a Waveshare driver](THIRD_PARTY.md).
+
 ---
 
 <sub>A hobby project. It isn't made, supported or endorsed by Anthropic, Raspberry Pi, the LEGO Group or Meshtastic. Claude is a trademark of Anthropic, and LEGO is a trademark of the LEGO Group.</sub>
