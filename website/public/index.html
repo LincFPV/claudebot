@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClaudeBot</title>
+<meta name="description" content="A small home-made robot that Claude drives, built from a Raspberry Pi, a webcam and starter-kit motors. Free plans, code and print files.">
+<link rel="canonical" href="https://claudebot.polarisnet.xyz/">
+<meta property="og:title" content="ClaudeBot, a small robot that Claude drives">
+<meta property="og:description" content="Built from a Raspberry Pi, a webcam and starter-kit motors. Free plans, code and print files.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://claudebot.polarisnet.xyz/">
+<meta property="og:image" content="https://claudebot.polarisnet.xyz/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4b13c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="nav">
+  <a class="logo" href="#top"><img src="favicon.svg" alt="" width="36" height="36">ClaudeBot</a>
+  <nav aria-label="Page">
+    <a href="#try">Try it</a>
+    <a href="#inside">Inside</a>
+    <a href="#robots">Two robots</a>
+    <a href="#build">Build it</a>
+  </nav>
+  <a class="btn dark" href="https://github.com/LincFPV/claudebot">GitHub</a>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="words">
+    <h1>A small robot that Claude drives</h1>
+    <p>Ask for something from your phone. Claude looks through the camera, works out what to do, then rolls, turns and writes its own little programs to do it.</p>
+    <p class="row"><a class="btn dark" href="#build">Build your own</a><a class="btn line" href="#try">Try the demo</a></p>
+  </div>
+  <div class="bot" id="bot">
+    <img src="img/robot.webp" width="1040" height="960" alt="3D render of ClaudeBot: a teal and white box on two wheels, with a webcam for a head and a smiling face on a small screen" fetchpriority="high">
+    <canvas width="1040" height="960" aria-hidden="true"></canvas>
+  </div>
+  <p class="note">This is the 3D model of version 2, which is being printed now.</p>
+</section>
+
+<section class="try" id="try">
+  <div class="head">
+    <h2>Ask it something</h2>
+    <p>Pick a request and watch what the robot would do. The replies are scripted and the driving is sped up, but the steps are the ones the real control page shows.</p>
+  </div>
+  <div class="asks" role="group" aria-label="Requests">
+    <button type="button" data-ask="red">Find something red</button>
+    <button type="button" data-ask="dance">Do a little dance</button>
+    <button type="button" data-ask="see">What can you see?</button>
+  </div>
+  <div class="stage">
+    <div class="room">
+      <svg viewBox="-262 -418 494 470" role="img" aria-label="The room from above, with the robot, a blue rug, a red ball, a box, a sofa and a bookshelf">
+        <defs><pattern id="wood" width="130" height="24" patternUnits="userSpaceOnUse"><rect width="130" height="24" fill="#c98f58"/><path d="M0 0H130M0 12H130M0 0V12M65 12V24" stroke="#a9713f" stroke-width="1.3" fill="none"/></pattern></defs>
+        <rect x="-262" y="-418" width="494" height="470" fill="url(#wood)"/>
+        <rect x="-125" y="-250" width="230" height="150" rx="5" fill="#00000026" transform="translate(4 4)"/>
+        <rect x="-125" y="-250" width="230" height="150" rx="5" fill="#3d93a6"/><rect x="-117" y="-242" width="214" height="134" rx="3" fill="none" stroke="#8fc9d2" stroke-width="2.5"/>
+        <g><rect x="-251" y="-408" width="112" height="32" rx="2" fill="#00000026" transform="translate(4 5)"/><rect x="-251" y="-408" width="112" height="32" rx="2" fill="#8c5a30"/>
+          <g id="books"></g></g>
+        <g><circle cx="-91" cy="-370" r="17" fill="#00000026"/><circle cx="-95" cy="-375" r="15" fill="#b5532f"/><path d="M-95-375l-26-8 26 2 -16-24 20 20 8-27 1 28 24-12-20 18 27 8-28 0 10 24-17-21-13 22 5-25z" fill="#2f7d3b"/></g>
+        <g><rect x="40" y="-384" width="190" height="92" rx="12" fill="#00000026" transform="translate(4 6)"/><rect x="40" y="-384" width="190" height="92" rx="12" fill="#2c6579"/><rect x="56" y="-362" width="80" height="66" rx="8" fill="#3b7c92"/><rect x="140" y="-362" width="80" height="66" rx="8" fill="#3b7c92"/><rect x="78" y="-376" width="42" height="26" rx="6" fill="#f4b13c" transform="rotate(-9 99 -363)"/></g>
+        <g transform="rotate(-20 95 -210)"><rect x="77" y="-223" width="36" height="26" fill="#00000026" transform="translate(4 4)"/><rect x="77" y="-223" width="36" height="26" fill="#d6a869"/><path d="M77-210H113" stroke="#b98848" stroke-width="3"/></g>
+        <g><circle cx="54" cy="-123" r="7" fill="#00000026"/><circle cx="52" cy="-125" r="6.5" fill="#fffdf6"/><circle cx="52" cy="-125" r="4.2" fill="#6b4023"/></g>
+        <g><ellipse cx="-29" cy="-146" rx="14" ry="13" fill="#00000030"/><circle cx="-33" cy="-150" r="13" fill="#d3341f"/><circle cx="-37" cy="-155" r="4" fill="#f59a86"/></g>
+        <g id="rover">
+          <path id="cone" d="M0-22L-58-128Q0-150 58-128Z" fill="#fff6c8" opacity="0"/>
+          <rect x="-18" y="-22" width="36" height="50" rx="7" fill="#00000033" transform="translate(3 4)"/>
+          <rect x="-22" y="-9" width="6" height="22" rx="3" fill="#184e4b"/><rect x="16" y="-9" width="6" height="22" rx="3" fill="#184e4b"/>
+          <rect x="-18" y="-24" width="36" height="50" rx="7" fill="#2a7f78"/><rect x="-15" y="-20" width="30" height="43" rx="5" fill="#f6efdd"/>
+          <rect x="-10" y="-17" width="20" height="9" rx="1.5" fill="#dfe3dc" stroke="#4b5a57" stroke-width=".8"/>
+          <circle cy="3" r="10" fill="#2a7f78"/><path d="M12 20V4" stroke="#333" stroke-width="2.4" stroke-linecap="round"/>
+          <g id="headtop"><rect x="-13" y="-4" width="26" height="9" rx="4.5" fill="#33302e"/><circle cx="0" cy="-4" r="2.6" fill="#a9c7e6"/></g>
+        </g>
+      </svg>
+      <div class="epaper" aria-live="off"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="8" fill="none" stroke="#1b1b1b" stroke-width="2.4"/><circle cx="14" cy="16" r="2.6"/><circle cx="26" cy="16" r="2.6"/><path id="mouth" d="M12 25Q20 33 28 25" fill="none" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/></svg><span id="says">Hello!</span></div>
+    </div>
+    <div class="phone">
+      <div class="log" id="log" role="log" aria-label="Conversation" tabindex="0"></div>
+      <button type="button" class="stop" id="stop">STOP</button>
+    </div>
+  </div>
+</section>
+
+<section class="inside" id="inside">
+  <div class="head">
+    <h2>Most of it came out of a drawer</h2>
+    <p>Version 2 is built from parts that come in Raspberry Pi and Arduino kits, a webcam and a phone power bank. The body is 3D printed.</p>
+  </div>
+  <div class="blown">
+    <img src="img/exploded.webp" width="1000" height="1730" loading="lazy" alt="Exploded 3D render of the robot, with the camera at the top, then the lid, Raspberry Pi and deck, and the wheels and power bank at the bottom">
+    <ul>
+      <li class="r" style="--x:0.794;--m:0.794;--y:3.6%"><span><b>Webcam</b><small>Claude's eyes. It takes a photo when Claude asks for one.</small></span></li>
+      <li class="l" style="--x:0.574;--m:0.774;--y:15.1%"><span><b>Two small servos</b><small>They turn and tilt the head.</small></span></li>
+      <li class="l wide" style="--x:0.534;--m:0.534;--y:26.5%"><span><b>LoRa radio</b><small>Lets you text the robot with Meshtastic.</small></span></li>
+      <li class="l wide" style="--x:0.335;--m:0.335;--y:35.2%"><span><b>Software radio</b><small>Listens for planes and weather gadgets.</small></span></li>
+      <li class="r" style="--x:0.994;--m:0.994;--y:50.4%"><span><b>E-paper screen</b><small>Shows its face and a few words.</small></span></li>
+      <li class="l" style="--x:0.445;--m:0.739;--y:57.5%"><span><b>Raspberry Pi 4</b><small>Runs Claude Code and everything else.</small></span></li>
+      <li class="r" style="--x:0.909;--m:0.909;--y:73.8%"><span><b>Stepper motors</b><small>They move in exact steps, so the robot knows how far it went.</small></span></li>
+      <li class="l wide" style="--x:0.230;--m:0.230;--y:79.0%"><span><b>Power bank</b><small>The same kind that charges your phone.</small></span></li>
+      <li class="r" style="--x:0.934;--m:0.934;--y:89.1%"><span><b>Distance sensor</b><small>Stops it before it bumps into things.</small></span></li>
+    </ul>
+  </div>
+  <p class="also">Also on board: a power bank, a LoRa radio for texting it with Meshtastic, and a software radio that listens for planes and weather gadgets.</p>
+  <div class="facts">
+    <div class="head"><h2>Claude asks, the robot decides</h2><p>Claude Code runs on the robot itself. Only one program touches the hardware, and it checks every request, so these limits hold whatever Claude asks for.</p></div>
+    <dl>
+      <div><dt>Every move ends by itself</dt><dd>Moves over 20 seconds are refused, unless you change the limit.</dd></div>
+      <div><dt>Its programs are fenced in</dt><dd>They get no internet and can't read your token.</dd></div>
+      <div><dt>It stops for obstacles</dt><dd>Forward moves end before anything the distance sensor can see.</dd></div>
+      <div><dt>STOP stops everything</dt><dd>It ends Claude's turn, its program and the motors.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="robots" id="robots">
+  <article class="v1">
+    <div>
+      <h2>Version 1 is LEGO</h2>
+      <p>A Raspberry Pi 4 and a Build HAT, with up to four LEGO motors and a camera. It's built, and it drives.</p>
+      <p>Build any shape you like, flash the ready-made SD card image, and fill in one text file.</p>
+      <p class="row"><a class="btn dark" href="https://github.com/LincFPV/claudebot/releases/tag/v1.0.0">Get the image</a><a class="btn line" href="https://github.com/LincFPV/claudebot/blob/main/docs/v1-lego.md">Read the guide</a></p>
+    </div>
+    <img src="img/v1-chat.webp" width="585" height="1266" loading="lazy" alt="The control page on a phone: asked to find something red, Claude takes a photo, drives closer and writes a little dance">
+  </article>
+  <article class="v2">
+    <div>
+      <h2>Version 2 is 3D printed</h2>
+      <p>The same software in a smaller body, with a head that turns, a gyro, a face and two radios. It's on the printer now and hasn't driven yet.</p>
+      <p>The print files, parts list, wiring and 34 build steps are all ready to read.</p>
+      <p class="row"><a class="btn light" href="https://github.com/LincFPV/claudebot/blob/main/docs/v2/README.md">See the plans</a><a class="btn line" href="https://github.com/LincFPV/claudebot/tree/main/print">Get the print files</a></p>
+    </div>
+    <img src="img/inside.webp" width="1250" height="800" loading="lazy" alt="Render of version 2 with the lid off, showing the Raspberry Pi on its deck between the wheels">
+  </article>
+</section>
+
+<section class="build" id="build">
+  <div class="head">
+    <h2>Build version 2</h2>
+    <p>Everything is free under the MIT licence. You need a 3D printer, the parts, and your own paid Claude plan or Anthropic API key.</p>
+  </div>
+  <ol class="ways">
+    <li><a href="https://github.com/LincFPV/claudebot/blob/main/docs/v2/parts.md"><b>Gather</b><span>Two small motors, two servos, a Pi 4, a webcam and screws</span></a></li>
+    <li><a href="https://github.com/LincFPV/claudebot/blob/main/docs/v2/printing.md"><b>Print</b><span>Five files, about 51 hours and 510 g of PLA</span></a></li>
+    <li><a href="https://github.com/LincFPV/claudebot/blob/main/docs/v2/assembly.md"><b>Assemble</b><span>34 steps, with pictures of the fiddly ones</span></a></li>
+    <li><a href="https://github.com/LincFPV/claudebot/blob/main/docs/v2/setup.md"><b>Drive</b><span>Set up the SD card, open the page on your phone and say hello</span></a></li>
+  </ol>
+  <div class="strip" tabindex="0" role="group" aria-label="Pictures of the build steps, scroll sideways">
+    <figure><img src="img/steps/05.webp" width="660" height="440" loading="lazy" alt="Render of build step 5"><figcaption>Step 5. Drop in the two motors</figcaption></figure>
+    <figure><img src="img/steps/07.webp" width="660" height="440" loading="lazy" alt="Render of build step 7"><figcaption>Step 7. Fit the distance sensor and keeper</figcaption></figure>
+    <figure><img src="img/steps/09.webp" width="660" height="440" loading="lazy" alt="Render of build step 9"><figcaption>Step 9. Strap in the motor driver boards</figcaption></figure>
+    <figure><img src="img/steps/12.webp" width="660" height="440" loading="lazy" alt="Render of build step 12"><figcaption>Step 12. Screw down the Raspberry Pi</figcaption></figure>
+    <figure><img src="img/steps/18.webp" width="660" height="440" loading="lazy" alt="Render of build step 18"><figcaption>Step 18. Clip the screen into the lid</figcaption></figure>
+    <figure><img src="img/steps/21.webp" width="660" height="440" loading="lazy" alt="Render of build step 21"><figcaption>Step 21. Fit the tilt servo</figcaption></figure>
+    <figure><img src="img/steps/23.webp" width="660" height="440" loading="lazy" alt="Render of build step 23"><figcaption>Step 23. Strap the webcam into its cradle</figcaption></figure>
+    <figure><img src="img/steps/25.webp" width="660" height="440" loading="lazy" alt="Render of build step 25"><figcaption>Step 25. Fit the LoRa antenna</figcaption></figure>
+    <figure><img src="img/steps/30.webp" width="660" height="440" loading="lazy" alt="Render of build step 30"><figcaption>Step 30. Screw the lid on</figcaption></figure>
+    <figure><img src="img/steps/31.webp" width="660" height="440" loading="lazy" alt="Render of build step 31"><figcaption>Step 31. Put the tyres and wheels on</figcaption></figure>
+    <figure><img src="img/steps/32.webp" width="660" height="440" loading="lazy" alt="Render of build step 32"><figcaption>Step 32. Slide in the power bank</figcaption></figure>
+    <figure><img src="img/steps/34.webp" width="660" height="440" loading="lazy" alt="Render of build step 34"><figcaption>Step 34. Close the rear door</figcaption></figure>
+  </div>
+  <div class="know">
+    <h3>Before you build one</h3>
+    <ul>
+      <li>Version 2 hasn't been tested as a real robot yet. Have someone qualified check the design before you use it.</li>
+      <li>Neither robot can sense a table edge or stairs. Drive on the floor and stay close.</li>
+      <li>Photos go to Anthropic whenever Claude looks, so mind what the camera can see.</li>
+      <li>It's slow. Version 2 does about 5 cm a second.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div>
+    <a class="logo" href="#top"><img src="favicon.svg" alt="" width="36" height="36">ClaudeBot</a>
+    <p>A hobby project by LincFPV. It isn't made, supported or endorsed by Anthropic, Raspberry Pi, the LEGO Group or Meshtastic. Claude is a trademark of Anthropic, and LEGO is a trademark of the LEGO Group.</p>
+  </div>
+  <nav aria-label="More">
+    <a href="https://github.com/LincFPV/claudebot">Code on GitHub</a>
+    <a href="https://github.com/LincFPV/claudebot/blob/main/docs/how-it-works.md">How it works</a>
+    <a href="https://github.com/LincFPV/claudebot/blob/main/docs/long-range-lora.md">Could it drive over radio?</a>
+    <a href="https://github.com/LincFPV/claudebot/blob/main/docs/troubleshooting.md">Troubleshooting</a>
+    <a href="https://github.com/LincFPV/claudebot/blob/main/LICENSE">MIT licence</a>
+  </nav>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

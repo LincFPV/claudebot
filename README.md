@@ -10,6 +10,8 @@ Claude Code runs on a Raspberry Pi inside the robot. It takes a photo whenever i
 
 <img src="docs/images/v2/looking-around.gif" width="640" alt="Render of ClaudeBot v2 turning its camera head from side to side">
 
+**[Visit the website: claudebot.polarisnet.xyz](https://claudebot.polarisnet.xyz)**
+
 [Build v2](docs/v2/README.md) · [Build v1](docs/v1-lego.md) · [How it works](docs/how-it-works.md) · [Long range over LoRa](docs/long-range-lora.md)
 
 </div>
@@ -71,6 +73,7 @@ flowchart TB
 | [`image/`](image) | Builds the SD card image |
 | [`print/`](print) | The five print files for v2 |
 | [`hardware/`](hardware) | The v2 design as a STEP file, plus its source |
+| [`website/`](website) | The website, [claudebot.polarisnet.xyz](https://claudebot.polarisnet.xyz) |
 | [`docs/`](docs) | Everything else |
 
 The [code tour](docs/how-it-works.md#code-tour) says what each file does.

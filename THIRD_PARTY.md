@@ -25,3 +25,7 @@ LIABILITY WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
+
+## Fonts on the website
+
+[Gabarito](https://github.com/naipefoundry/gabarito) and [Figtree](https://github.com/erikdkennedy/figtree), in `website/public/fonts`, are under the [SIL Open Font License 1.1](https://openfontlicense.org). Each font's licence text is next to it in that folder.

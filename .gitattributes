@@ -13,3 +13,9 @@ Dockerfile text eol=lf
 *.png binary
 *.gif binary
 *.xz binary
+*.css text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.webp binary
+*.woff2 binary
