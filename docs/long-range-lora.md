@@ -9,7 +9,7 @@
 | Can it carry commands like "forward 30 cm" and readings back? | Yes, easily. They fit in one packet |
 | Can it carry photos? | Tiny ones, in a few seconds to a minute depending on the radio setting |
 | Can it carry video? | No |
-| How far? | Perhaps a few hundred metres between houses, and 1 to 3 km over open ground |
+| How far? | At a setting fast enough for pictures, perhaps 160 to 400 m between houses and 0.7 to 1.7 km over open ground |
 | What's missing? | A second LoRa radio at the base, and new software at both ends |
 | Could v2 use that range? | Mostly no. It does about 180 m an hour, and a rug edge can stop it |
 
@@ -39,7 +39,7 @@ The robot's radio, a Pico with a Waveshare SX1262 running Meshtastic, can alread
 
 Claude drives by looking, so the time to send one photo decides how well this works.
 
-A normal photo from the robot is far too big, so it would have to shrink. I tried a [made-up room](../tests/demo-view.jpg), and real photos will vary:
+A normal photo from the robot is far too big, so it would have to shrink. These sizes come from a [made-up room](../tests/demo-view.jpg), and real photos will vary:
 
 | Picture | JPEG | WebP |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ LoRa range depends mostly on height and what's in the way. The robot's aerial is
 Hills, metal and thick walls cut that down. A Meshtastic repeater somewhere high could add range, but each hop sends everything again, so pictures take at least twice as long.
 
 <details>
-<summary>How I worked these out</summary>
+<summary>How these were worked out</summary>
 
 - Airtime uses Semtech's LoRa formula, with Meshtastic's published settings and 200 bytes of picture per packet.
 - Range uses Meshtastic's published link budgets at 22 dBm, which is the SX1262's maximum, and a standard ground-reflection model. Open ground keeps 20 dB in hand. Houses take off 45 dB.
@@ -107,7 +107,7 @@ Check the radio rules where you live too. Meshtastic's ANZ region uses 915 to 92
 - **Use a phone hotspot on the robot.** This needs no new software. Claude gets full photos anywhere with mobile coverage. It's the best choice for most trips.
 - **Text it.** Already written: the robot takes orders over Meshtastic and replies. Claude still runs on the robot, so the robot needs internet. It hasn't been tried on real radios yet. See [Texting it](../WIRING.md#texting-it).
 
-## If I built it
+## A way to build it
 
 1. **Measure first.** Two radios, a walk, and a note of where messages stop arriving. No code needed.
 2. **Commands and readings.** A bridge on the robot and a radio version of `client.py`, tested indoors with Wi-Fi still on as a backup.
