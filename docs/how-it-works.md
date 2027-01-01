@@ -109,5 +109,5 @@ Add `lego` to the end for v1. In **Settings**, save any made-up text as the toke
 They use the real Claude Code program and the real Build HAT and Meshtastic libraries, with simulated hardware and a stand-in for Claude. No robot or account is needed.
 
 ```powershell
-docker run --rm -v "${PWD}:/app:ro" claudebot-test /venv/bin/python -m pytest -q -p no:cacheprovider tests
+docker run --rm -v "${PWD}:/app:ro" claudebot-test sh tests/run.sh
 ```

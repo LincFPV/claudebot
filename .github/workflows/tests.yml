@@ -15,4 +15,4 @@ jobs:
       - name: Build the test container
         run: docker build -t claudebot-test tests
       - name: Run the tests on simulated hardware
-        run: docker run --rm -v "$PWD:/app:ro" claudebot-test /venv/bin/python -m pytest -q -p no:cacheprovider tests
+        run: docker run --rm -v "$PWD:/app:ro" claudebot-test sh tests/run.sh

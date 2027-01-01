@@ -60,6 +60,7 @@ class FakeHat:
         if line == "vin":
             return self.say(f"{self.volts} V")
         if line == "list":
+            time.sleep(0.05)    # as slow as the real board. The library misses an instant answer
             for p in range(4):
                 m = self.motors.get(p)
                 self.say(f"P{p}: connected to active ID {m.typeid:X}" if m
