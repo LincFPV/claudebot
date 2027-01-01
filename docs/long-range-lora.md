@@ -16,13 +16,13 @@
 ## How it would fit together
 
 ```mermaid
-flowchart LR
+flowchart TB
+    api([Claude])
     subgraph Base
-      phone([Phone page]) --> agent[agent.py and<br>Claude Code]
-      agent --> link[New: radio version<br>of client.py]
+      agent[Phone page, agent.py<br>and Claude Code] --> link[New: radio version<br>of client.py]
       link --> r1[LoRa radio 1]
     end
-    agent <-->|internet| api([Claude])
+    agent <-->|internet| api
     r1 <-. LoRa .-> r2
     subgraph Robot
       r2[LoRa radio 2] --> bridge[New: bridge]

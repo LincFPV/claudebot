@@ -55,17 +55,13 @@ You type something like "find something red". Claude looks, decides, moves and l
 ## Inside
 
 ```mermaid
-flowchart LR
-    you([You, on your phone]) -->|Wi-Fi| web[Control page<br>web.py]
-    web --> agent[agent.py]
-    agent --> cc[Claude Code]
+flowchart TB
+    you([You, on your phone]) -->|Wi-Fi| web[Control page<br>web.py and agent.py]
+    web --> cc[Claude Code]
     cc <-->|internet| api([Claude])
     cc -->|robot tools| mcp[mcp_server.py]
-    mcp --> daemon[daemon.py<br>the only part that<br>touches hardware]
-    daemon --> wheels[Wheels]
-    daemon --> cam[Camera and head]
-    daemon --> sense[Distance and gyro]
-    daemon --> extras[Screen and radios]
+    mcp --> daemon[daemon.py<br>the only part that touches hardware]
+    daemon --> hw[Wheels, camera, sensors, screen and radios]
 ```
 
 | Where | What's there |
