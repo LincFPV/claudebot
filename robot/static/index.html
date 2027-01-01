@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ClaudeBot</title>
+<style>
+:root{--bg:#f4f5f2;--panel:#fff;--ink:#1d211c;--soft:#5d655b;--line:#d8dcd3;--go:#1f6f4a;--go-ink:#fff;--stop:#c22f1f;--you:#dcebe1;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#141713;--panel:#1d211c;--ink:#eceee9;--soft:#a2aa9e;--line:#343a32;--go:#4fae80;--go-ink:#0c1510;--stop:#e2503e;--you:#24382d}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--go);border-color:var(--go);color:var(--go-ink);font-weight:600}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+[hidden]{display:none!important}
+#gate{max-width:360px;margin:0 auto;padding:16vh 20px;display:grid;gap:14px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.05rem;margin:0}p{margin:0}.soft{color:var(--soft);font-size:.92rem}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px}
+header h1{font-size:1.1rem;flex:1}
+nav{display:flex;gap:4px}
+nav button{border-color:transparent;background:none;padding:0 12px}
+nav button[aria-selected=true]{background:var(--panel);border-color:var(--line);font-weight:600}
+#health{margin:0 14px 8px;padding:9px 12px;border-radius:10px;border:1px solid var(--stop);font-size:.92rem;overflow-wrap:anywhere}
+main{flex:1;overflow:auto;padding:4px 14px 14px;min-height:0}
+#log{display:flex;flex-direction:column;gap:10px}
+.m{max-width:92%;overflow-wrap:anywhere;white-space:pre-wrap}
+.you{align-self:flex-end;background:var(--you);padding:9px 13px;border-radius:14px}
+.tool,.result,.note{color:var(--soft);font-size:.88rem}
+.tool{font-weight:600}
+.tool pre{white-space:pre-wrap;font:13px/1.4 ui-monospace,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0 0;max-height:240px;overflow:auto;font-weight:400}
+.error,.failed{color:var(--stop)}
+#log img,#view{width:100%;max-width:420px;border-radius:10px;border:1px solid var(--line);display:block;background:var(--line)}
+.empty{display:grid;gap:10px;padding-top:6vh;justify-items:start}
+footer{padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:8px;background:var(--bg)}
+form.ask{display:flex;gap:8px}form.ask textarea{flex:1;min-height:44px;max-height:120px;resize:none}
+#stop{background:var(--stop);border-color:var(--stop);color:#fff;font-weight:700;min-height:52px;width:100%}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;margin:16px 0}
+.pad button{min-height:64px;padding:0}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0;display:grid;gap:12px}
+legend{font-weight:650;padding:0 10px 0 0}
+label{display:grid;gap:5px;font-size:.92rem}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.motor{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end}
+.check{display:flex;align-items:center;gap:8px;min-height:44px}.check input{width:22px;min-height:22px}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:90vw}
+</style>
+</head>
+<body>
+<form id="gate" hidden>
+  <h1>ClaudeBot</h1>
+  <p id="gateText" class="soft"></p>
+  <label>Password <input id="password" type="password" required></label>
+  <button class="go" id="gateButton">Sign in</button>
+  <p id="gateError" class="error" role="alert"></p>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <h1>ClaudeBot</h1>
+    <nav role="tablist">
+      <button role="tab" data-tab="chat" aria-selected="true">Chat</button>
+      <button role="tab" data-tab="drive" aria-selected="false">Drive</button>
+      <button role="tab" data-tab="settings" aria-selected="false">Settings</button>
+    </nav>
+  </header>
+  <div id="health" role="status" hidden></div>
+  <main id="scroll">
+    <section id="chat">
+      <div id="log" aria-live="polite"></div>
+      <div id="empty" class="empty">
+        <h2>Tell the robot what to do</h2>
+        <p class="soft">Claude looks through the camera, moves the motors and writes its own programs.</p>
+        <button data-say="Look around and tell me what you see. Don't move yet.">Look around</button>
+        <button data-say="Check your status, then test each connected motor with a tiny move and look at what changed. Save what you learn about your body.">Learn your body</button>
+        <button data-say="You have free choice. Look around, pick something fun and safe to do, and do it.">Do whatever you want</button>
+      </div>
+    </section>
+    <section id="drive" hidden>
+      <img id="view" alt="What the robot's camera sees">
+      <p><button id="refresh" style="margin-top:10px">Take photo</button></p>
+      <div class="pad">
+        <span></span><button data-drive="40,40">Forward</button><span></span>
+        <button data-drive="-30,30">Left</button><span></span><button data-drive="30,-30">Right</button>
+        <span></span><button data-drive="-40,-40">Back</button><span></span>
+      </div>
+      <p class="soft" id="readings"></p>
+    </section>
+    <section id="settings" hidden>
+      <form id="tokenForm"><fieldset>
+        <legend>Claude account</legend>
+        <p class="soft" id="tokenState"></p>
+        <label>Claude token <input id="token" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+        <button>Save token</button>
+      </fieldset></form>
+      <form id="settingsForm">
+        <fieldset><legend>Motors</legend>
+          <p class="soft">Test turns a motor the way “forward” goes. If the wheel turns backward, change its Reverse box.</p>
+          <div id="motors" style="display:grid;gap:12px"></div>
+          <div class="row">
+            <label>Top speed (10 to 100) <input name="MAX_SPEED" type="number" min="10" max="100"></label>
+            <label>Longest move, in seconds <input name="MAX_MOVE_SECONDS" type="number" min="1" max="60"></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Ultrasonic sensor</legend>
+          <label class="check"><input name="ULTRASONIC" type="checkbox"> Sensor is connected</label>
+          <div class="row">
+            <label>Trigger pin (GPIO) <input name="ULTRASONIC_TRIG_PIN" type="number" min="2" max="27"></label>
+            <label>Echo pin (GPIO) <input name="ULTRASONIC_ECHO_PIN" type="number" min="2" max="27"></label>
+            <label>Stop this far away (cm) <input name="STOP_DISTANCE_CM" type="number" min="5" max="200"></label>
+          </div>
+        </fieldset>
+        <fieldset><legend>Claude and camera</legend>
+          <label>Describe the robot <textarea name="ROBOT_DESCRIPTION" rows="3" placeholder="Four wheels, two on each side. The camera is 10 cm off the floor."></textarea></label>
+          <div class="row">
+            <label>Rotate photos <select name="CAMERA_ROTATE"><option value="0">No</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+            <label>Steps per message <input name="MAX_TURNS" type="number" min="1" max="1000"></label>
+            <label>Model (blank for default) <input name="CLAUDE_MODEL"></label>
+          </div>
+        </fieldset>
+        <button class="go">Save settings</button>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <form class="ask" id="ask">
+      <textarea id="message" rows="1" aria-label="Message to the robot" placeholder="Find something red"></textarea>
+      <button class="go" id="send">Send</button>
+    </form>
+    <button id="stop">STOP</button>
+    <button id="new" hidden>New conversation</button>
+  </footer>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let last = 0, busy = false, running = false, canClear = false, toastTimer;
+
+function toast(text) {
+  $('toast').textContent = text; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 5000);
+}
+async function api(path, body) {
+  const res = await fetch('/api/' + path, body === undefined ? {} :
+    {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (res.status === 401 && path !== 'login') { running = false; hello(); }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+const act = fn => async e => { if (e) e.preventDefault(); try { await fn(e); } catch (err) { toast(err.message); } };
+
+// ---- sign in ----
+let creating = false;
+async function hello() {
+  let h;
+  try { h = await (await fetch('/api/hello')).json(); }
+  catch { return setTimeout(hello, 2000); }
+  creating = !h.password_set;
+  $('gate').hidden = h.signed_in; $('app').hidden = !h.signed_in;
+  $('gateText').textContent = creating ? 'Choose a password for this robot. Anyone on your Wi-Fi who knows it can drive.' : 'Enter the robot’s password.';
+  $('gateButton').textContent = creating ? 'Set password' : 'Sign in';
+  $('password').autocomplete = creating ? 'new-password' : 'current-password';
+  if (h.signed_in && !running) { running = true; listen(); health(); }
+}
+$('gate').onsubmit = async e => {
+  e.preventDefault(); $('gateError').textContent = '';
+  try { await api(creating ? 'create-password' : 'login', {password: $('password').value}); $('password').value = ''; hello(); }
+  catch (err) { $('gateError').textContent = err.message; }
+};
+
+// ---- chat ----
+const LABELS = {look: 'Looking', drive: 'Driving', move_motors: 'Moving motors', stop: 'Stopping', status: 'Checking itself', run_program: 'Running a program', remember: 'Saving a note'};
+function add(cls, text) {
+  const el = document.createElement('div'); el.className = 'm ' + cls;
+  if (text !== undefined) el.textContent = text;
+  $('log').append(el); return el;
+}
+function show(ev) {
+  const near = $('scroll').scrollHeight - $('scroll').scrollTop - $('scroll').clientHeight < 160;
+  if (ev.kind === 'cleared') $('log').replaceChildren();
+  else if (ev.kind === 'tool') {
+    const {code, ...rest} = ev.input;
+    const detail = ev.name === 'remember' ? rest.note : Object.entries(rest).map(([k, v]) => k.replace('_', ' ') + ' ' + (typeof v === 'object' ? JSON.stringify(v) : v)).join(', ');
+    const el = add('tool', (LABELS[ev.name] || ev.name) + (detail ? ': ' + detail : ''));
+    if (code) { const pre = document.createElement('pre'); pre.textContent = code; el.append(pre); }
+  } else if (ev.kind === 'result') {
+    let text = ev.text;
+    try { const r = JSON.parse(text); if ('motors' in r) return; text = [r.why, ...(r.notes || []), r.output].filter(Boolean).join('\n') || text; } catch {}
+    add('result' + (ev.failed ? ' failed' : ''), text);
+  } else if (ev.kind === 'photo') {
+    const img = document.createElement('img'); img.src = '/api/photo/' + ev.id; img.alt = 'Photo Claude took';
+    img.onload = () => near && scroll(); add('').append(img);
+  } else if (ev.kind !== 'idle') add(ev.kind, ev.text);
+  $('empty').hidden = $('log').childElementCount > 0;
+  if (near && !$('chat').hidden) scroll();
+}
+const scroll = () => $('scroll').scrollTop = $('scroll').scrollHeight;
+async function listen() {
+  while (running) {
+    try {
+      const r = await api('events?after=' + last);
+      if (r.events.length && r.events[0].n < last) { $('log').replaceChildren(); }
+      r.events.forEach(ev => { last = ev.n; show(ev); });
+      busy = r.busy; $('send').disabled = busy; $('send').textContent = busy ? 'Working' : 'Send';
+      canClear = !busy && $('log').childElementCount > 0; $('new').hidden = !canClear || $('chat').hidden;
+    } catch { await new Promise(r => setTimeout(r, 2000)); }
+  }
+}
+const say = text => api('send', {message: text});
+$('ask').onsubmit = act(async () => { const t = $('message').value.trim(); if (!t) return; await say(t); $('message').value = ''; tab('chat'); });
+$('message').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('ask').requestSubmit(); } };
+document.querySelectorAll('[data-say]').forEach(b => b.onclick = act(() => say(b.dataset.say)));
+$('stop').onclick = act(async () => { await api('stop', {}); toast('Stopped'); });
+$('new').onclick = act(() => api('new', {}));
+
+// ---- health ----
+async function health() {
+  while (running) {
+    let text = '';
+    try {
+      const s = await api('status');
+      text = s.problems.join(' ');
+      $('readings').textContent = [s.volts != null && 'Power ' + s.volts + ' V', s.distance_cm != null && s.distance_cm + ' cm ahead'].filter(Boolean).join(', ');
+    } catch (err) { text = err.message; }
+    $('health').textContent = text; $('health').hidden = !text;
+    await new Promise(r => setTimeout(r, 6000));
+  }
+}
+
+// ---- drive ----
+const refresh = act(async () => {
+  const res = await fetch('/api/camera');
+  if (!res.ok) throw new Error((await res.json()).error);
+  URL.revokeObjectURL($('view').src); $('view').src = URL.createObjectURL(await res.blob());
+});
+$('refresh').onclick = refresh;
+document.querySelectorAll('[data-drive]').forEach(b => b.onclick = act(async () => {
+  const [left, right] = b.dataset.drive.split(',').map(Number);
+  const r = await api('drive', {left, right});
+  if (!r.finished) toast(r.why);
+  refresh();
+}));
+
+// ---- settings ----
+const form = $('settingsForm');
+for (const p of 'ABCD') {
+  const row = document.createElement('div'); row.className = 'motor';
+  row.innerHTML = `<label>Port ${p} <select name="MOTOR_${p}"><option value="left">Left wheel</option><option value="right">Right wheel</option><option value="other">Something else</option><option value="none">Not used</option></select></label><label class="check"><input type="checkbox" data-reverse="${p}"> Reverse</label><button type="button">Test</button>`;
+  row.querySelector('button').onclick = act(async () => { const r = await api('test-motor', {port: p}); if (!r.finished) toast(r.why); });
+  $('motors').append(row);
+}
+async function loadSettings() {
+  const {settings: s, token_set} = await api('settings');
+  $('tokenState').textContent = token_set ? 'A token is saved. Paste a new one to replace it.' : 'No token yet. On your computer, run “claude setup-token” and paste the result here.';
+  for (const [k, v] of Object.entries(s)) { const el = form.elements[k]; if (el) el.type === 'checkbox' ? el.checked = v === 'on' : el.value = v; }
+  const rev = s.REVERSE_MOTORS.split(',');
+  form.querySelectorAll('[data-reverse]').forEach(c => c.checked = rev.includes(c.dataset.reverse));
+}
+form.onsubmit = act(async () => {
+  const settings = {};
+  for (const el of form.elements) if (el.name) settings[el.name] = el.type === 'checkbox' ? (el.checked ? 'on' : 'off') : el.value;
+  settings.REVERSE_MOTORS = [...form.querySelectorAll('[data-reverse]:checked')].map(c => c.dataset.reverse).join(',');
+  await api('settings', {settings}); toast('Saved. The motors reconnect in a few seconds');
+});
+$('tokenForm').onsubmit = act(async () => { await api('token', {token: $('token').value}); $('token').value = ''; toast('Token saved'); loadSettings(); });
+
+function tab(name) {
+  for (const b of document.querySelectorAll('[data-tab]')) { const on = b.dataset.tab === name; b.setAttribute('aria-selected', on); $(b.dataset.tab).hidden = !on; }
+  $('new').hidden = !canClear || name !== 'chat';
+  if (name === 'drive') refresh();
+  if (name === 'settings') act(loadSettings)();
+  if (name === 'chat') scroll();
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+hello();
+</script>
+</body>
+</html>

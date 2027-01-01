@@ -1,0 +1,15 @@
+[Unit]
+Description=ClaudeBot: apply claudebot.txt from the SD card
+After=NetworkManager.service dbus.service local-fs.target
+Wants=NetworkManager.service
+Before=claudebot-hardware.service claudebot-web.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=PYTHONPATH=/opt/claudebot
+ExecStart=/opt/claudebot/venv/bin/python -m robot.setup_boot
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target

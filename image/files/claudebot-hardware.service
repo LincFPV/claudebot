@@ -1,0 +1,28 @@
+[Unit]
+Description=ClaudeBot: motors, camera and distance sensor
+After=claudebot-setup.service
+StartLimitIntervalSec=0
+
+[Service]
+User=robot
+Group=robot
+SupplementaryGroups=dialout gpio video render
+Environment=PYTHONPATH=/opt/claudebot
+Environment=HOME=/var/lib/claudebot-programs
+StateDirectory=claudebot-programs
+WorkingDirectory=/var/lib/claudebot-programs
+ExecStart=/opt/claudebot/venv/bin/python -m robot.daemon
+Restart=always
+RestartSec=2
+# Claude's programs run inside this service, so keep them boxed in.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+IPAddressDeny=any
+IPAddressAllow=localhost
+TasksMax=200
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

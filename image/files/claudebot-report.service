@@ -1,0 +1,11 @@
+[Unit]
+Description=ClaudeBot: write claudebot-status.txt to the SD card
+After=claudebot-hardware.service claudebot-web.service
+
+[Service]
+Type=simple
+Environment=PYTHONPATH=/opt/claudebot
+ExecStart=/opt/claudebot/venv/bin/python -m robot.setup_boot --report
+
+[Install]
+WantedBy=multi-user.target

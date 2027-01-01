@@ -1,0 +1,25 @@
+[Unit]
+Description=ClaudeBot: control page and Claude Code
+After=claudebot-setup.service claudebot-hardware.service network.target
+StartLimitIntervalSec=0
+
+[Service]
+User=claudebot
+Group=claudebot
+Environment=PYTHONPATH=/opt/claudebot
+StateDirectory=claudebot
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/claudebot
+ExecStart=/opt/claudebot/venv/bin/python -m robot.web
+Restart=always
+RestartSec=2
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/claudebot
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

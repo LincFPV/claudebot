@@ -1,0 +1,49 @@
+# ClaudeBot settings
+#
+# Fill in the lines below, save this file, eject the card, and put it in the Pi.
+# Type values right after the = sign. No quotes needed.
+# After the robot reads your passwords and token, it replaces them here with (saved).
+# To change something later, edit the line and restart. Most settings are also on the robot's web page.
+
+# ---------- Needed ----------
+
+WIFI_NAME=
+WIFI_PASSWORD=
+# Two-letter country code, for example US, GB, AU, CA, DE
+WIFI_COUNTRY=US
+
+# On your computer, run:  claude setup-token
+# Paste the long code that starts with sk-ant- here. An Anthropic API key also works.
+CLAUDE_TOKEN=
+
+# ---------- Optional ----------
+
+# Password for the robot's web page. If blank, the first person to open the page chooses it.
+WEB_PASSWORD=
+
+# Set this to turn on SSH. The user name is pi. Blank keeps SSH off.
+SSH_PASSWORD=
+
+# Tell Claude what its body is like, on one line.
+# Example: Four wheels, two on each side. The camera is 10 cm off the floor.
+ROBOT_DESCRIPTION=
+
+# What each motor does: left, right, other or none
+MOTOR_A=left
+MOTOR_B=right
+MOTOR_C=left
+MOTOR_D=right
+# Motors that turn the wrong way. Usually every motor on one side.
+REVERSE_MOTORS=A,C
+
+# Top speed, 10 to 100
+MAX_SPEED=60
+
+# Turn photos if the camera is mounted sideways or upside down: 0, 90, 180 or 270
+CAMERA_ROTATE=0
+
+# Ultrasonic distance sensor: on or off
+ULTRASONIC=off
+ULTRASONIC_TRIG_PIN=23
+ULTRASONIC_ECHO_PIN=24
+STOP_DISTANCE_CM=20

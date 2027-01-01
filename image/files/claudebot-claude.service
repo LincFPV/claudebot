@@ -1,0 +1,14 @@
+[Unit]
+Description=ClaudeBot: fetch Claude Code from Anthropic on the first start
+ConditionPathExists=!/usr/bin/claude
+After=network.target claudebot-setup.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/opt/claudebot/install-claude.sh
+Restart=on-failure
+RestartSec=20
+
+[Install]
+WantedBy=multi-user.target
